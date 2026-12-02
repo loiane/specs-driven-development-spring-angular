@@ -12,7 +12,7 @@ tools: ['read', 'edit', 'search', 'execute', 'todo']
 
 ## Purpose
 
-Wire the Maven harness layers (Spotless, Checkstyle, SpotBugs, Surefire/Failsafe split, JaCoCo, PIT, OWASP Dependency-Check) plus the chosen migration tool dependency into a Maven module's `pom.xml`. Runs against a module that has already been classified by `/onboard` so that subsequent `/spec` → `/plan` → `/build` cycles execute against fully gated quality bars from day one.
+Wire the Maven harness layers (Spotless, Checkstyle, SpotBugs, Surefire/Failsafe split, JaCoCo, PIT, OWASP Dependency-Check) plus the chosen migration tool dependency into a Maven module's `pom.xml`, and the toolkit ESLint config into any sibling Angular app. Runs against a module that has already been classified by `/onboard` so that subsequent `/spec` → `/plan` → `/build` cycles execute against fully gated quality bars from day one.
 
 This command exists because `/onboard` Process step 4 says "add missing harness layers" but only on the POM-and-config surface, while `/build` is strictly TDD and refuses to edit the POM without a `<task-id>` in flight. `/wire-harness` fills that gap.
 
@@ -34,6 +34,7 @@ None required. Optional argument: a path to a Maven module (default `.`). For po
 - `<module>/pom.xml` (plugin and dependency wiring; properties block; profile blocks).
 - `<module>/checkstyle.xml` (copied from `.github/maven/checkstyle.xml` if missing).
 - `<module>/dependency-check-suppressions.xml` (empty suppression file if missing).
+- `<app>/eslint.config.mjs` for each Angular app in `_stack.json` `siblings` (copied from `.github/frontend/eslint.config.mjs`), plus its ESLint dev dependencies in `<app>/package.json`.
 - `.specs/_baseline.json` (refreshed via `.github/scripts/harness.sh --baseline` after the wiring run).
 - `.specs/_stack.json` (refreshed via `.github/scripts/detect-stack.sh`).
 - `.specs/_known-debt.md` (close the harness debt entry; add new entries for any layer **deferred** during this pass with rationale and trigger).
@@ -55,6 +56,7 @@ None required. Optional argument: a path to a Maven module (default `.`). For po
 4. **Config files.**
    - Copy `.github/maven/checkstyle.xml` to `<module>/checkstyle.xml` if absent. If a `checkstyle.xml` already exists, merge in the toolkit rules (`MultipleStringLiterals`, `IllegalImport` for Lombok) rather than replacing it.
    - Create `<module>/dependency-check-suppressions.xml` (empty `<suppressions>`) if absent.
+   - **Angular apps** (each `angular` entry in `_stack.json` `siblings`): ask the user before adding npm dependencies, then run `ng add angular-eslint` and `npm i -D eslint-plugin-sonarjs` in the app. Copy `.github/frontend/eslint.config.mjs` to `<app>/eslint.config.mjs`, set the selector prefix from `angular.json`, and delete the `eslint.config.js` that `ng add` generated (ESLint loads it first). If the app already has an ESLint config, merge the toolkit rules into it instead. Run `npx eslint .` once: existing violations become a `DEBT-NNN` with per-file overrides and an ADR, never a deleted rule.
    - Fix obvious POM hygiene that Spotless/Checkstyle will flag (e.g. populate or remove empty Initializr-generated `<name/>`, `<description/>`, `<url/>`, `<scm/>` elements).
 5. **Apply formatting.** Run `mvn -pl <module> spotless:apply` once to bring existing source files (Initializr scaffolding) into compliance. This is the **only** edit to `src/**` allowed in this command, and it is mechanical.
 6. **Document deferrals.** For each layer deferred in step 2, write `.specs/adr/ADR-NNN-<slug>.md` per `.github/skills/adr-authoring/SKILL.md` (Context, Decision drivers, Considered options, Decision outcome with rationale, Consequences, Trigger to revisit). Add a corresponding `DEBT-NNN` entry to `.specs/_known-debt.md`.
@@ -75,5 +77,6 @@ None required. Optional argument: a path to a Maven module (default `.`). For po
 - `mvn -pl <module> -am verify` is green from a clean checkout (after the one-shot `spotless:apply`).
 - `.github/scripts/harness.sh --module <module> --report` shows every wired layer as `pass` (or `skipped` if it lives in an opt-in profile).
 - `.specs/_baseline.json` exists and reflects the post-wiring run.
+- Each Angular app's `npx eslint .` passes, or its remaining violations are frozen behind a `DEBT-NNN` + ADR.
 - `.specs/_known-debt.md` no longer lists the harness-layers debt as open; any deferred layer has its own `DEBT-NNN` + ADR.
 - The user has been told the next recommended command is `/spec` (greenfield) or `/build <task-id>` (if a task is already pending).

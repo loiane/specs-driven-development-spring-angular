@@ -4,7 +4,7 @@ Thanks for your interest in improving the spec-driven development toolkit.
 
 ## Ground rules
 
-- This repo ships **methodology assets** (skills, prompts, templates, hooks, harness scripts) for three agent surfaces: Claude Code (`.claude/`), GitHub Copilot (`.github/`), and Windsurf (`.windsurf/`). It is not a runtime library.
+- This repo ships **methodology assets** (skills, prompts, templates, hooks, harness scripts) for Claude Code (`.claude/`), GitHub Copilot (`.github/`), and Windsurf (`.windsurf/`), plus a thin Devin CLI layer (`.devin/`) that reuses `.claude/`. It is not a runtime library.
 - Behavioral changes must land in **all three** platform copies in the same PR. CI enforces parity (see `.github/workflows/toolkit-ci.yml` and `tools/check-parity.sh`).
 - Methodology guardrails in [docs/methodology.md](docs/methodology.md) and [docs/harness-principles.md](docs/harness-principles.md) are the contract. Don't change them silently — open an issue first.
 
@@ -20,26 +20,31 @@ Thanks for your interest in improving the spec-driven development toolkit.
 See [README.md](README.md#repository-layout). Briefly:
 
 - `docs/` — methodology, harness principles, artifact contract, spec format, platform mapping.
-- `.claude/`, `.github/`, `.windsurf/` — per-platform copies of the same skills, templates, checklists, and the Maven parent-pom fragment.
+- `.claude/`, `.github/`, `.windsurf/` — per-platform copies of the same skills, templates, checklists, the Maven parent-pom fragment, and the Angular ESLint config.
+- `.devin/` — Devin CLI config, hook wiring, and rules generated from `.windsurf/rules/`.
 - `.github/scripts/` — `harness.sh`, `detect-stack.sh`, `check-new-code-coverage.sh`, `traceability.sh`. Used by all three platforms.
 - `examples/` — worked examples (greenfield, brownfield).
 - `tools/check-parity.sh` and `tests/run.sh` — toolkit maintenance (parity check, hook/script regression tests). Run by CI.
+- `evals/` — behavioural evals that run a real agent against fixtures (see [evals/README.md](evals/README.md)). Run on demand, not in CI.
 
 ## Making changes
 
 1. Open an issue describing the change, especially for new skills, new phases, or any change to a phase exit contract.
 2. Create a branch.
-3. Edit the asset in **`.claude/`** — the canonical source (e.g. `.claude/skills/<name>/SKILL.md`). Guardrails are the exception: edit `.github/instructions/` and `.windsurf/rules/` by hand, and keep the root `AGENTS.md` in step with them.
-4. **Regenerate** the Copilot and Windsurf copies: `tools/generate-platforms.sh`. Never edit generated files under `.github/{skills,templates,checklists,maven,agents,prompts}` or `.windsurf/{skills,templates,checklists,maven,workflows}`; the CI parity check fails if they are stale.
+3. Edit the asset in **`.claude/`** — the canonical source (e.g. `.claude/skills/<name>/SKILL.md`). Guardrails are the exception: edit `.github/instructions/` and `.windsurf/rules/` by hand, and keep the root `AGENTS.md` in step with them. When you add or remove a Claude hook, update `.devin/hooks.v1.json` too (`tests/run.sh` checks they match).
+4. **Regenerate** the Copilot and Windsurf copies: `tools/generate-platforms.sh`. Never edit generated files under `.github/{skills,templates,checklists,maven,frontend,agents,prompts}`, `.windsurf/{skills,templates,checklists,maven,frontend,workflows}`, or `.devin/rules`; the CI parity check fails if they are stale.
 5. Run locally before pushing:
 
    ```bash
-   shellcheck -S style .github/scripts/*.sh .claude/hooks/*.sh tools/*.sh tests/*.sh
+   shellcheck -S style .github/scripts/*.sh .claude/hooks/*.sh .devin/hooks/*.sh tools/*.sh tests/*.sh \
+     evals/*.sh evals/scenarios/*/check.sh evals/scenarios/*/fixture/bin/*
    tests/run.sh                 # hook and script regression tests
    tools/check-parity.sh        # tri-platform parity
    npx markdownlint-cli2        # config: .markdownlint-cli2.yaml
    lychee './**/*.md'           # config: lychee.toml
    ```
+
+   If you changed agent prompts, skills, guardrails, or hooks, also run the evals (`evals/run.sh`, costs model credits) and note the result in the PR.
 
 6. Update [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]`.
 7. Open a PR. Fill out the template.

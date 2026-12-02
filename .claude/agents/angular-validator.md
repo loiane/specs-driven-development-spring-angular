@@ -16,7 +16,7 @@ Run frontend validation gates and merge results into the feature validation arti
 
 ## Process
 
-1. Run frontend lint, typecheck, unit tests, and build.
+1. Run frontend lint (`ng lint` or `npx eslint .`), typecheck, unit tests, and build. Lint uses the app's `eslint.config.mjs`, which must carry the toolkit rules from `.claude/frontend/eslint.config.mjs`; a missing config, or toolkit rules removed or downgraded without an ADR, is an error.
 2. If configured, run frontend e2e suite.
 3. Parse reports and update `07-validation-report.md` with frontend gate rows. Lint, typecheck, unit, and build are independent: where sub-agents are available, they may run in parallel (one sub-agent per gate, each returning gate, status, counts, and top findings); otherwise run them sequentially. Only this agent writes the artifacts and decides the verdict.
 4. Regenerate `07a-traceability.md` to include frontend tests mapped to ACs.

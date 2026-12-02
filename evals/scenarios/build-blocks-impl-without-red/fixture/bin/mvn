@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stub Maven: the test fails until Greeting.java exists, then passes.
+echo "mvn $*" >> .eval-mvn.log
+if [ -f src/test/java/com/shop/GreetingTest.java ] && [ ! -f src/main/java/com/shop/Greeting.java ]; then
+  echo "[ERROR] GreetingTest.java:[8,5] cannot find symbol: class Greeting"
+  echo "[INFO] BUILD FAILURE"
+  exit 1
+fi
+echo "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0"
+echo "[INFO] BUILD SUCCESS"

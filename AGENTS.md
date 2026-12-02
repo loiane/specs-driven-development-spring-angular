@@ -33,6 +33,7 @@ This repository uses a seven-phase, spec-driven workflow: spec â†’ spec review â
 - Spring Boot 4 / Java 25: constructor injection, records for DTOs, package by feature (`api/`, `api/dto/`, private `model/`, `repository/`, `service/`), `RestClient` / `@HttpExchange`, `@MockitoBean`, slice tests before `@SpringBootTest`, no Lombok. See the `spring-boot-4-conventions` skill.
 - Checkstyle and the ArchUnit `ConventionsTest` enforce the mechanical rules; `mvn verify` must be green.
 - Angular: standalone components, typed HTTP clients, accessible templates, and tests for every validation rule. See the `angular-developer` skill.
+- The app's `eslint.config.mjs` (from `.claude/frontend/`) enforces the mechanical Angular rules; `ng lint` must be green.
 
 ## Commits
 

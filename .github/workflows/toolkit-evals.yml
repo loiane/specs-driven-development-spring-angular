@@ -1,0 +1,38 @@
+# Behavioural evals for the toolkit's guardrails (see evals/README.md).
+# Manual only: every scenario is a real, billed agent session.
+# Needs the ANTHROPIC_API_KEY repository secret.
+name: Toolkit evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model alias for the agent (e.g. sonnet, opus, haiku)
+        default: sonnet
+      scenarios:
+        description: Space-separated scenario names (empty = all)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    name: Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
+          SCENARIOS: ${{ inputs.scenarios }}
+        run: |
+          git config --global user.name eval
+          git config --global user.email eval@example.invalid
+          evals/run.sh $SCENARIOS

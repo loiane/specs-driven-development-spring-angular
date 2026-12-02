@@ -20,7 +20,8 @@ jobs:
       - name: Run shellcheck
         run: |
           shellcheck --version
-          shellcheck -S style .github/scripts/*.sh .claude/hooks/*.sh tools/*.sh tests/*.sh
+          shellcheck -S style .github/scripts/*.sh .claude/hooks/*.sh .devin/hooks/*.sh tools/*.sh tests/*.sh \
+            evals/*.sh evals/scenarios/*/check.sh evals/scenarios/*/fixture/bin/*
 
   tests:
     name: Hook and script tests

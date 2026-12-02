@@ -1,0 +1,23 @@
+{
+  "read_config_from": {
+    "copilot": false,
+    "windsurf": false
+  },
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(**)",
+      "Exec(mvn)",
+      "Exec(./.github/scripts)",
+      "Exec(git diff)",
+      "Exec(git log)",
+      "Exec(git status)",
+      "Exec(git rev-parse)"
+    ],
+    "deny": [
+      "Exec(git commit)",
+      "Exec(git push)",
+      "Exec(rm -rf)"
+    ]
+  }
+}

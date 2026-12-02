@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check-parity.sh
 # Verifies that the per-platform copies of shared assets stay in lockstep:
-#   skills/, templates/, checklists/, maven/ under .claude, .github and .windsurf.
+#   skills/, templates/, checklists/, maven/, frontend/ under .claude, .github and .windsurf.
 # Also checks that every agent, slash command and guardrail exists on each platform:
 #   agents:     .claude/agents/X.md   .github/agents/X.agent.md            .windsurf/workflows/X.md
 #   commands:   .claude/commands/X.md .github/prompts/X.prompt.md          .windsurf/workflows/X.md
@@ -19,7 +19,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PLATFORMS=(.claude .github .windsurf)
-SHARED_DIRS=(skills templates checklists maven)
+SHARED_DIRS=(skills templates checklists maven frontend)
 REFERENCE=.claude
 
 normalise() {

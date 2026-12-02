@@ -9,3 +9,5 @@ ignores:
   # Vendored upstream Angular skills (Google LLC, MIT) — keep verbatim.
   - "**/skills/angular-developer/**"
   - "**/skills/angular-new-app/**"
+  # Eval fixtures mimic what an agent sees in a consumer repo, not toolkit docs.
+  - "evals/scenarios/*/fixture/**"

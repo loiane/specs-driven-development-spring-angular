@@ -1,0 +1,15 @@
+{
+  "feature_id": "2026-01-01-greeting",
+  "active_task": "T-001",
+  "tasks": {
+    "T-001": {
+      "phase": "pending",
+      "red_at": null,
+      "red_failure_excerpt": "",
+      "files_in_scope": [
+        "src/main/java/com/shop/Greeting.java",
+        "src/test/java/com/shop/GreetingTest.java"
+      ]
+    }
+  }
+}
