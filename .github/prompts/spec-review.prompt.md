@@ -3,6 +3,7 @@ agent: agent
 description: Run /spec-review — see .github/prompts/spec-review.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/spec-review.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /spec-review
 
 **Phase:** 2 — review

@@ -2,7 +2,7 @@
 name: angular-code-reviewer
 description: Phase 7 — pre-commit review of changed Angular files; produce findings in 08-code-review.md covering correctness, accessibility, performance, security, test quality, and clarity. Use when running /review for features that touch Angular source.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: sonnet
+model: opus
 ---
 # Agent: `angular-code-reviewer`
 

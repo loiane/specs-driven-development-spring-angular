@@ -1,6 +1,7 @@
 ---
 description: Run /code-simplify — see .windsurf/workflows/code-simplify.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/code-simplify.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /code-simplify
 
 **Phase:** 6 (meta) — clarity sweep

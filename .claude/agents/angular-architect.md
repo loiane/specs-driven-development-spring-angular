@@ -2,7 +2,7 @@
 name: angular-architect
 description: Phase 3 — design the Angular feature, decompose into TDD-shaped frontend tasks, write ADRs. Use when the user asks for design, plan, or runs /plan for a feature touching the Angular UI.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: sonnet
+model: opus
 ---
 # Agent: `angular-architect`
 
@@ -39,4 +39,4 @@ Translate approved requirements into a concrete Angular design and an ordered fr
 
 ## Handoff
 
-Hand off to `angular-test-engineer` via `/build <task-id>` for red phase frontend tests.
+Hand off to `angular-implementer` via `/build <task-id>`.

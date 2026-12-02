@@ -1,12 +1,12 @@
 ---
 description: Run /test — see .claude/commands/test.md for the authoritative spec.
 argument-hint: see .claude/commands/test.md
-agent: spring-test-engineer
+agent: spring-implementer
 ---
 # /test
 
-**Phase:** 4 (meta) — test plan + targeted test authoring
-**Owning agent:** `.claude/agents/spring-test-engineer.md`
+**Phase:** 5 — test plan + targeted test authoring
+**Owning agent:** `.claude/agents/spring-implementer.md` (backend) and `.claude/agents/angular-implementer.md` (frontend scope)
 **Skills used:** `junit5-testcontainers-patterns`, `requirements-traceability`, `pit-mutation-tuning`, `archunit-rules`
 
 ## Purpose
@@ -32,7 +32,7 @@ Author or extend `06-test-plan.md` and add tests that close coverage or mutation
 
 1. Build/refresh `06-test-plan.md`: matrix of AC × test type (unit, slice, integration, contract, mutation-targeted), plus Testcontainers requirements.
 2. If `--gap` was passed, read `harness-summary.json` and JaCoCo/PIT reports; list uncovered lines and surviving mutants as `Gap-NNN` with proposed tests.
-3. Write the proposed tests with `@Tag("AC-NNN")` and descriptive `@DisplayName("AC-NNN: ...")`.
+3. Write the proposed tests with `@Tag("AC-NNN")` and a given/when/then `@DisplayName` (ArchUnit `ConventionsTest` rejects tests without one).
 4. Run `mvn test` (or `mvn verify` if integration tests changed) and quote the result tail.
 5. Update the traceability matrix by running `.github/scripts/traceability.sh <feature-id>`.
 

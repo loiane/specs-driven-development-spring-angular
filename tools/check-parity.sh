@@ -88,9 +88,14 @@ same_names "agents + commands" ".claude/{agents,commands}" "$(printf '%s\n%s\n' 
 same_names "guardrails" ".github/instructions" "$(names .github/instructions .instructions.md)" \
   ".windsurf/rules" "$(names .windsurf/rules .md)"
 
+if ! tools/generate-platforms.sh --check; then
+  drift=1
+fi
+
 if [ "$drift" -ne 0 ]; then
   echo
-  echo "Platform copies have drifted. Apply the change to all three of: ${PLATFORMS[*]}."
+  echo "Platform copies have drifted. Edit .claude/ (the canonical source) and run tools/generate-platforms.sh."
+  echo "Guardrails (.github/instructions, .windsurf/rules) are hand-maintained per platform."
   exit 1
 fi
 

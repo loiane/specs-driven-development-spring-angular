@@ -1,42 +1,40 @@
 # Implementation Log: <FEATURE-ID>
 
-> Owner: `spring-test-engineer` + `spring-implementer` · Phase 4 · Append-only
+> Owner: `spring-implementer` / `angular-implementer` · Phase 4 · Append-only
 
-Each task contributes a `red`, `green`, `refactor`, and `simplify` block. Format below.
+One block per phase transition. On Claude Code the `log-tdd-state-transition` hook appends the block from `.tdd-state.json`; on other platforms the agent writes it in the same format. Agents add a `Notes:` line only when there is a decision worth recording.
 
 ---
 
-## T-001 — <task title>
+## Entries
 
-### red — <YYYY-MM-DDTHH:MM:SSZ>
+### T-001 · red · <YYYY-MM-DDTHH:MM:SSZ>
 
-- Tests added: `src/test/java/<...>/XTest#shouldRejectExpiredCard` (T-001-T1)
-- Command: `mvn -q -Dtest=XTest#shouldRejectExpiredCard test`
-- Result: **failed as expected** — `AssertionFailedError: expected status 400 but was 200`
-- Notes: <if anything is unusual>
+- red_test_signature: `com.example.shop.checkout.ApplyGiftCardRequestTest#rejectsBlankCode`
+- last_command: `mvn -q -Dtest=ApplyGiftCardRequestTest#rejectsBlankCode test`
+- last_result: `1 test, 1 failure (expected)`
+- red_failure_excerpt:
 
-### green — <YYYY-MM-DDTHH:MM:SSZ>
+```text
+[ERROR] ApplyGiftCardRequestTest.rejectsBlankCode:23 expected ConstraintViolationException but nothing was thrown
+```
 
-- Files edited: `src/main/java/<...>/X.java`
-- Diff size: +12 −0
-- Command: `mvn -q -Dtest=XTest#shouldRejectExpiredCard test`
-- Result: **passed**
-- Notes: <minimum implementation; nothing extra>
+### T-001 · green · <YYYY-MM-DDTHH:MM:SSZ>
 
-### refactor — <YYYY-MM-DDTHH:MM:SSZ>
+- last_command: `mvn -q test -pl <module>`
+- last_result: `42 tests, 0 failures`
 
-- Files edited: `src/main/java/<...>/X.java`
-- Changes: extracted private helper `validateExpiry`; no behavior change.
-- Command: `mvn -q verify -pl <module>`
-- Result: **passed** (suite green)
+### T-001 · refactor · <YYYY-MM-DDTHH:MM:SSZ>
 
-### simplify — <YYYY-MM-DDTHH:MM:SSZ>
+- last_command: `mvn -q test -pl <module>`
+- last_result: `42 tests, 0 failures`
+- Notes: extracted `GiftCardCode` value object; validation moved out of the controller.
 
-- Files edited: `src/main/java/<...>/X.java`
-- Changes:
-  - inlined single-use helper `formatErrorCode` (clarity-over-cleverness)
-  - replaced ternary chain with switch-expression
-- Command: `mvn -q verify -pl <module>`
-- Result: **passed**
+### T-001 · simplify · <YYYY-MM-DDTHH:MM:SSZ>
+
+- last_command: `mvn -q verify -pl <module>`
+- last_result: `BUILD SUCCESS`
+
+### T-001 · done · <YYYY-MM-DDTHH:MM:SSZ>
 
 ---

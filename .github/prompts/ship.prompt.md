@@ -3,6 +3,7 @@ agent: agent
 description: Run /ship — see .github/prompts/ship.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/ship.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /ship
 
 **Phase:** 8 — ship (post-commit, pre-deploy hygiene)

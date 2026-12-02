@@ -6,7 +6,7 @@ How the same workflow is wired into Claude Code, GitHub Copilot, and Windsurf.
 
 Each platform directory (`.claude/`, `.github/`, `.windsurf/`) carries its own copy of the skills, templates, checklists, and Maven fragments, so consumers can delete the directories for agents they don't use. The scripts in `.github/scripts/` are the one exception: all three platforms call them.
 
-The CI workflow `.github/workflows/toolkit-ci.yml` enforces parity via `tools/check-parity.sh`, which ignores legitimate per-platform path differences (`.claude/` vs `.github/` vs `.windsurf/`, and command file locations). It also checks that every agent, slash command, and guardrail in the tables below exists on each platform. Any change to a skill, template, or checklist must be made in all three directories.
+`.claude/` is the **canonical source**. `tools/generate-platforms.sh` writes the Copilot (`.github/`) and Windsurf (`.windsurf/`) copies of skills, templates, checklists, Maven fragments, agents, and slash commands, rewriting paths and translating frontmatter. Guardrails (`.github/instructions/`, `.windsurf/rules/`) are hand-maintained per platform because they compensate for each platform's enforcement model. The CI workflow `.github/workflows/toolkit-ci.yml` runs `tools/check-parity.sh`, which fails if any generated file is stale or a guardrail is missing on one platform.
 
 ## Mapping table
 
@@ -32,6 +32,20 @@ The guardrail files by scope:
 | `**/src/**/*.{ts,html,scss,css}` (Angular) | `frontend-code.instructions.md` | `frontend-code.md` |
 
 The `**/` prefix makes the guardrails apply in multi-module repos and when the Angular app lives in a subdirectory such as `frontend/`.
+
+## Model tiering
+
+Agents are assigned a model by the kind of reasoning their role needs:
+
+| Tier | Claude Code `model:` | Agents | Why |
+| --- | --- | --- | --- |
+| Deep reasoning | `opus` | `spec-author`, `spring-architect`, `angular-architect`, `spring-code-reviewer`, `angular-code-reviewer` | Ambiguity detection, design trade-offs, and review judgment; errors here propagate to every later phase. |
+| Implementation | `sonnet` | `spring-implementer`, `angular-implementer`, `spring-onboarding` | Long tool loops with tight feedback from tests and hooks. |
+| Report parsing | `haiku` | `spring-validator`, `angular-validator` | Runs the harness and parses XML/JSON reports into a fixed template; the verdict rules are deterministic. |
+
+- **Claude Code:** set in each `.claude/agents/<name>.md` frontmatter. Override per project by editing the alias (`opus`, `sonnet`, `haiku`, or `inherit` to use the session model).
+- **Copilot:** custom agents accept a `model:` field, but it takes concrete model names that vary by plan and editor, so the generator does not emit it. Pick the model in the chat model picker, or add `model:` to a generated `.github/agents/*.agent.md` in your own project.
+- **Windsurf:** workflows run on the model selected in Cascade.
 
 ## Tool/permission model
 
@@ -91,4 +105,4 @@ At the start of `/spec`, the agent asks which tracker the work comes from and us
 
 ## Drift control
 
-There is no generator: a change to a skill, template, or checklist is made by hand in all three platform directories. CI (`.github/workflows/toolkit-ci.yml`) runs `tools/check-parity.sh` and fails on any divergence; run it locally before pushing.
+Edit only `.claude/` (plus guardrails, which live in `.github/instructions/` and `.windsurf/rules/`), then run `tools/generate-platforms.sh`. Generated agent and command files carry a `<!-- GENERATED ... -->` marker. CI (`.github/workflows/toolkit-ci.yml`) runs `tools/check-parity.sh` (which calls `tools/generate-platforms.sh --check`) and fails on any divergence; run it locally before pushing.

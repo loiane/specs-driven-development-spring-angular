@@ -1,6 +1,7 @@
 ---
 description: Run /onboard — see .windsurf/workflows/onboard.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/onboard.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /onboard
 
 **Phase:** 0 — bootstrap

@@ -19,7 +19,7 @@ At the start of every session, read:
 
 ## Hard rules — phases 1–3 (no invention)
 
-- Never invent a default. When you would otherwise pick one (DB engine, auth, error envelope, pagination, units, currency, retention, etc.), append a `Q-NNN` to the active artifact's `## Open Questions` and **halt** for the user.
+- Never invent a default. When you would otherwise pick one (DB engine, auth, error envelope, pagination, units, currency, retention, etc.), append a `Q-NNN` to the active artifact's `## Open Questions` and **halt** for the user. You may attach a `Proposed default` + `Rationale` sub-bullet (see `docs/spec-format.md`); it stays open until the user answers (individually or "accept all proposed").
 - Quote source tickets verbatim.
 - Stable IDs — `AC-NNN`, `T-NNN`, `Q-NNN` are never renumbered.
 - For Epic-sized work, produce `03-epic-design.md` and `03a-epic-roadmap.md` before detailed slice-level `03-design.md` and `04-tasks.md`.
@@ -27,7 +27,7 @@ At the start of every session, read:
 ## Hard rules — phase 4 (TDD)
 
 - Before any edit to `src/main/**`, read `.specs/<active-feature>/.tdd-state.json`. Refuse the edit unless the active task's `phase` is `red`, `green`, `refactor`, or `simplify`, `red_at` is set, `red_failure_excerpt` is non-empty, AND the file is in `files_in_scope`.
-- If you discover the precondition is not met, run the matching workflow first (e.g. invoke `spring-test-engineer` to write the failing test).
+- If you discover the precondition is not met, run the matching workflow first (e.g. run `/build <task-id>` so the failing test is written and recorded first).
 - Never use `-DskipTests`, `-Dpit.skip`, `-Dcheckstyle.skip`, `-Dspotbugs.skip`, `--no-verify`.
 - Never delete a test or remove an assertion.
 - Never add `@Disabled` without a `# DisabledReason: <link>` on the line above.

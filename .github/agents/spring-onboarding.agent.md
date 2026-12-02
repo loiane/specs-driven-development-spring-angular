@@ -1,8 +1,9 @@
 ---
 name: spring-onboarding
-description: "Bootstrap an existing Spring codebase into the spec-driven workflow."
+description: "Bootstrap an existing Spring codebase into the spec-driven workflow. Detect stack, capture baselines, add missing harness layers, write starter design + known-debt docs."
 tools: ['read', 'edit', 'search', 'execute', 'web', 'todo']
 ---
+<!-- GENERATED from .claude/agents/spring-onboarding.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `spring-onboarding`
 
 ## Mission
@@ -44,6 +45,19 @@ Bootstrap an existing Spring codebase into the spec-driven workflow without bloc
    - Old patterns that should be migrated as features touch them (RestTemplate → RestClient, etc.).
 
 7. **Sanity-check.** Run `mvn verify` once. If it fails for reasons not captured in baselines, halt and ask the user; do not lower thresholds to mask the failure.
+
+## Build efficiency — run the build once, read many
+
+Do NOT re-run a multi-minute build/test command (e.g. `./mvnw verify`) just to extract
+different fields from identical output — each run costs minutes (Testcontainers, forks).
+Run it **once**, capture the full log, then grep/read that file as many times as needed:
+
+- `./mvnw <goals> -l target/verify.log` (Maven's `-l` writes the full reactor log; no pipe),
+  then Grep/Read `target/verify.log` for test counts, BUILD result, gate output, etc.
+- Better still, read the structured reports the same run already produced:
+  `target/surefire-reports/`, `target/failsafe-reports/`, `target/site/jacoco/jacoco.csv`,
+  `target/spotbugsXml.xml`.
+- Re-invoke the build ONLY after a code/config change — never to re-query the previous run.
 
 ## Hard rules
 

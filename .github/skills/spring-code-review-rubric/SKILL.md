@@ -37,14 +37,17 @@ authoritative_references:
 
 ### 3. Spring idioms
 
-- Constructor injection only (`spring-boot-4-conventions`).
-- Package layout is by feature/domain, not by layer (no top-level `controller`/`service`/`repository`/`model` packages).
-- `@HttpExchange` / `RestClient` (no new `RestTemplate`).
-- `@MockitoBean`, not `@MockBean`.
-- No `@Autowired` on fields or constructors.
+Mechanically enforced — if the build is green, don't re-check by hand: no Lombok / star / unused imports (Checkstyle), `@Validated` controllers, `@Valid` on `@RequestBody`, no `Pageable` controller params, `@DisplayName` on tests (ArchUnit `ConventionsTest`). If a project lacks `ConventionsTest`, flag that once as major instead of checking each rule.
+
+Judgment calls (`spring-boot-4-conventions`):
+
+- Constructor injection only; no `@Autowired` on fields or constructors.
+- Package layout is by feature/domain, not by layer.
+- `@HttpExchange` / `RestClient` (no new `RestTemplate`); `@MockitoBean`, not `@MockBean`.
 - No `@SpringBootTest` where a slice would do.
-- **No Lombok** anywhere in the diff (any `lombok.*` import is a must-fix).
-- **No fully-qualified type names (FQNs) inline in code** — method parameters, return types, `throws` clauses, and bodies must use simple names backed by proper `import` statements at the top of the file. E.g. `jakarta.servlet.http.HttpServletResponse response` as a parameter is a must-fix; it must be `HttpServletResponse response` with `import jakarta.servlet.http.HttpServletResponse;`.
+- `ResponseEntity<T>` only where the status varies at runtime; otherwise `@ResponseStatus` + DTO.
+- `@PathVariable` / `@RequestParam` carry Bean Validation constraints, and each constraint has a test.
+- No fully-qualified type names inline in code — use imports.
 
 ### 4. Error handling
 
@@ -72,6 +75,7 @@ authoritative_references:
 ### 7. Test quality
 
 - Tests fail for the right reason (re-read the red excerpt in `05-implementation-log.md`).
+- Every test has `@Tag("AC-NNN")` where it covers an AC.
 - One AC per test where possible.
 - No `@Disabled` without `# DisabledReason`.
 - No removed assertions.
@@ -98,12 +102,12 @@ authoritative_references:
 
 Apply `.github/skills/performance-optimization/SKILL.md`. Block on:
 
-- Any controller method returning `List<T>` without pagination (`Pageable`).
+- Any controller method returning `List<T>` without pagination (explicit `page`/`size` params).
 - N+1 queries (entity navigation in a loop or stream).
 - New external HTTP call without explicit connect/read/write timeouts.
 - `@Cacheable` added without a TTL or a size cap.
 - `@Transactional` wrapping an outbound HTTP call.
-- `synchronized` block around an I/O call (pins virtual-thread carriers).
+- A custom `Executor` replacing virtual threads without an ADR and a measurement. (On Java 24+, `synchronized` no longer pins carriers — JEP 491 — so do not flag it on its own.)
 - Hikari `maximumPoolSize` change without a measurement artifact.
 - A `Counter` used to record a duration (use `Timer` with histogram).
 - A perf-labeled change without a profile, JMH result, or before/after metric in `05-implementation-log.md`.

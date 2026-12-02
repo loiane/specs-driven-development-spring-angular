@@ -1,6 +1,7 @@
 ---
 description: "Phase 3 — design the Angular feature, decompose into TDD-shaped frontend tasks, write ADRs. Use when the user asks for design, plan, or runs /plan for a feature touching the Angular UI."
 ---
+<!-- GENERATED from .claude/agents/angular-architect.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `angular-architect`
 
 ## Mission
@@ -36,4 +37,4 @@ Translate approved requirements into a concrete Angular design and an ordered fr
 
 ## Handoff
 
-Hand off to `angular-test-engineer` via `/build <task-id>` for red phase frontend tests.
+Hand off to `angular-implementer` via `/build <task-id>`.

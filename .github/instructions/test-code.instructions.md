@@ -22,7 +22,7 @@ You are editing test code under `src/test/**`.
 - Hard-coded host ports.
 - Mocking the SUT.
 - Catching `Exception` and asserting nothing.
-- `@MockBean` (deprecated — use `@MockitoBean` in Spring Boot 4).
+- `@MockBean` (removed in Spring Boot 4 — use `@MockitoBean`).
 
 ## Naming
 

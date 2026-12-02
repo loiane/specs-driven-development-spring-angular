@@ -1,6 +1,7 @@
 ---
 description: Run /plan — see .windsurf/workflows/plan.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/plan.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /plan
 
 **Phase:** 3 — plan

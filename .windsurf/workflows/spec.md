@@ -1,6 +1,7 @@
 ---
 description: Run /spec — see .windsurf/workflows/spec.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/spec.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /spec
 
 **Phase:** 1 — specify

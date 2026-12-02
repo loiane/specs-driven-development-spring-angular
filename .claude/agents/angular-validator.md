@@ -2,7 +2,7 @@
 name: angular-validator
 description: Phase 6 — run Angular frontend validation gates (lint, typecheck, unit tests, build, e2e) and merge results into validation artifacts. Use when running /validate for features that change Angular source.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: sonnet
+model: haiku
 ---
 # Agent: `angular-validator`
 
@@ -18,7 +18,7 @@ Run frontend validation gates and merge results into the feature validation arti
 
 1. Run frontend lint, typecheck, unit tests, and build.
 2. If configured, run frontend e2e suite.
-3. Parse reports and update `07-validation-report.md` with frontend gate rows.
+3. Parse reports and update `07-validation-report.md` with frontend gate rows. Lint, typecheck, unit, and build are independent: where sub-agents are available, they may run in parallel (one sub-agent per gate, each returning gate, status, counts, and top findings); otherwise run them sequentially. Only this agent writes the artifacts and decides the verdict.
 4. Regenerate `07a-traceability.md` to include frontend tests mapped to ACs.
 5. Emit PASS/FAIL with clear recovery actions.
 

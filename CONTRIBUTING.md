@@ -29,8 +29,8 @@ See [README.md](README.md#repository-layout). Briefly:
 
 1. Open an issue describing the change, especially for new skills, new phases, or any change to a phase exit contract.
 2. Create a branch.
-3. Edit the asset in the platform you primarily use (e.g. `.claude/skills/<name>/SKILL.md`).
-4. **Mirror the change** to the other two platforms. The CI parity check will fail otherwise.
+3. Edit the asset in **`.claude/`** — the canonical source (e.g. `.claude/skills/<name>/SKILL.md`). Guardrails are the exception: edit `.github/instructions/` and `.windsurf/rules/` by hand.
+4. **Regenerate** the Copilot and Windsurf copies: `tools/generate-platforms.sh`. Never edit generated files under `.github/{skills,templates,checklists,maven,agents,prompts}` or `.windsurf/{skills,templates,checklists,maven,workflows}`; the CI parity check fails if they are stale.
 5. Run locally before pushing:
 
    ```bash
@@ -48,19 +48,13 @@ See [README.md](README.md#repository-layout). Briefly:
 
 A skill is a single `SKILL.md` (plus optional `references/`) with the structure used by the existing skills (see `.claude/skills/spring-boot-4-conventions/SKILL.md` as a reference).
 
-1. Create the skill in all three platform dirs:
-   - `.claude/skills/<name>/SKILL.md`
-   - `.github/skills/<name>/SKILL.md`
-   - `.windsurf/skills/<name>/SKILL.md`
-2. Reference it from the agent(s) and command(s) that need it.
-3. Add it to the skill index in the relevant agent files (`.claude/agents/`, `.github/agents/`, `.windsurf/workflows/`).
+1. Create `.claude/skills/<name>/SKILL.md`.
+2. Reference it from the agent(s) and command(s) that need it (`.claude/agents/`, `.claude/commands/`).
+3. Run `tools/generate-platforms.sh` to produce the `.github/` and `.windsurf/` copies.
 
 ## Adding a new slash command
 
-1. Create the command in all three platforms:
-   - `.claude/commands/<name>.md`
-   - `.github/prompts/<name>.prompt.md`
-   - `.windsurf/workflows/<name>.md`
+1. Create `.claude/commands/<name>.md` and run `tools/generate-platforms.sh` (produces `.github/prompts/<name>.prompt.md` and `.windsurf/workflows/<name>.md`).
 2. Update the command tables in [README.md](README.md) and [docs/platform-mapping.md](docs/platform-mapping.md).
 3. Add a natural-language alias if appropriate (in [.github/instructions/always-on.instructions.md](.github/instructions/always-on.instructions.md) and the matching files for the other two platforms).
 

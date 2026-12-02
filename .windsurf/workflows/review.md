@@ -1,6 +1,7 @@
 ---
 description: Run /review — see .windsurf/workflows/review.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/review.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /review
 
 **Phase:** 6 — pre-commit code review

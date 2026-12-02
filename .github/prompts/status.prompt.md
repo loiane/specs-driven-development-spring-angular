@@ -2,6 +2,7 @@
 agent: agent
 description: Run /status — see .github/prompts/status.prompt.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/status.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /status
 
 **Phase:** meta — read-only

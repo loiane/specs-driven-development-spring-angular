@@ -43,6 +43,17 @@ When you would otherwise invent something, write:
 - Q-001: Source ticket says "users get a discount" but does not specify whether unauthenticated users qualify. Need decision before AC-005 can be written.
 ```
 
+Where the source, codebase, or an ADR gives a grounded basis, add sub-bullets so the user can answer fast:
+
+```markdown
+- Q-002: Maximum number of gift cards per order?
+  - Proposed default: 1
+  - Rationale: `Order.appliedVoucher` is a single field today; supporting more needs a schema change.
+  - Status: open
+```
+
+A proposal is not a decision — the question stays open and you still halt. The user may answer in batch ("accept all proposed", "accept all except Q-003").
+
 Resolve via direct user answer, then move it to `## Resolved Questions` with a `- Status: resolved <YYYY-MM-DD> — <answer>` sub-bullet. A question you explicitly defer may stay under `## Open Questions` with `- Status: deferred — <rationale>`; it no longer blocks later phases.
 
 ## Worked example

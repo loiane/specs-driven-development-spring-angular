@@ -29,7 +29,7 @@ Used by `spring-architect` to gate exit from Phase 3 (`03-design.md` + `04-tasks
 - [ ] Every AC from `01-spec.md` is covered by ≥1 task.
 - [ ] Every task has `Test-IDs` and `Files in scope`.
 - [ ] Every task lists the gates it must run.
-- [ ] Tasks are sized at roughly 1–4 hours.
+- [ ] Each task is one vertical slice: independently reviewable and committable, with its own tests.
 - [ ] Cross-cutting tests are noted as Phase 5 (not duplicated in tasks).
 
 ## Epic mode (when applicable)

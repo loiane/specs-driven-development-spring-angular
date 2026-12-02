@@ -64,6 +64,8 @@ Use EARS-lite shapes (see `docs/spec-format.md`). One condition per AC. IDs are 
 - Q-001: <question>
   - Why it matters: <impact on design or behavior>
   - Candidate options identified: <option-A>, <option-B>
+  - Proposed default: <option> (optional — only with a grounded rationale; still requires user answer)
+  - Rationale: <source ticket / codebase / ADR reference>
   - Status: open
 
 ## Resolved Questions

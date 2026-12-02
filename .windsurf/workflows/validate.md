@@ -1,6 +1,7 @@
 ---
 description: Run /validate — see .windsurf/workflows/validate.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/validate.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /validate
 
 **Phase:** 5 — validate (run the harness)
@@ -13,7 +14,7 @@ description: Run /validate — see .windsurf/workflows/validate.md for the autho
 |---|---|
 | Java/Kotlin only | `spring-validator` (this agent) |
 | Angular (`.ts`, `.html`, `.scss`) only | `angular-validator` |
-| Both | Run both validators; merge results into a single `07-validation-report.md` |
+| Both | Run both validators — in parallel where sub-agents are available, otherwise backend first — and merge results into a single `07-validation-report.md` |
 
 Determine scope from `04-tasks.md` file lists or `git diff --name-only`. If only frontend files changed, delegate entirely to `angular-validator`.
 
@@ -42,6 +43,7 @@ Run the full 10-layer harness, parse the output, and write `07-validation-report
 1. Run `.github/scripts/harness.sh --report > /dev/null` (writes `target/harness-summary.json`). Exit code 1 means a gate failed — the summary is still written, so keep going and report the failure. Exit code 2 means a prerequisite is missing; stop and report it.
 2. Run `.github/scripts/check-new-code-coverage.sh` (must be ≥ 95% of the executable lines added or changed since the merge base with `origin/main`, including uncommitted and untracked files).
 3. Run `.github/scripts/traceability.sh <feature-id>`. Any AC with zero tests = FAIL.
+   Steps 2–3 and report parsing only read files the harness already wrote, so they may fan out to read-only sub-agents (see `spring-validator` § *Parallel report parsing*). Never run the build more than once.
 4. Aggregate the 10 gates plus the new-code-coverage and traceability checks. Verdict is `PASS` only if every gate is `pass` (mutation may be `warn` if explicitly justified in the report).
 5. Write `07-validation-report.md` with: verdict, gate table, top failing items, links to artifacts, recommended next action.
 

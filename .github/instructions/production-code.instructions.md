@@ -17,7 +17,7 @@ Before writing or editing any line in `src/main/**`:
 
 If any check fails, **refuse the edit** and tell the user:
 
-> "Cannot edit production code: no failing test for task `<task-id>`. Run `/build <task-id>` so the test-engineer writes the failing test first."
+> "Cannot edit production code: no failing test for task `<task-id>`. Run `/build <task-id>` so the failing test is written and recorded first."
 
 ## Spring Boot 4 conventions
 

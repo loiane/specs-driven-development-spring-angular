@@ -1,6 +1,7 @@
 ---
-description: "spring-code-reviewer — see .windsurf/workflows/spring-code-reviewer.md"
+description: "Phase 7 — pre-commit human-style review against the full diff and validation report. Produce 08-code-review.md and final verdict; block commit on unwaived blockers."
 ---
+<!-- GENERATED from .claude/agents/spring-code-reviewer.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `spring-code-reviewer`
 
 ## Mission

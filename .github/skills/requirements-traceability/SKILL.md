@@ -84,7 +84,7 @@ void rejectsExpired() { ... }
 
 Both `@DisplayName` and `@Tag` are written for redundancy — one is human-friendly, the other machine-friendly.
 
-A Checkstyle rule rejects test methods that have `@DisplayName` matching `^AC-\\d{3}:` without a matching `@Tag`.
+The ArchUnit `ConventionsTest` (see `archunit-rules`) rejects test methods without `@DisplayName`; `.github/scripts/traceability.sh` flags ACs with no tagged test.
 
 ## Anti-patterns
 
