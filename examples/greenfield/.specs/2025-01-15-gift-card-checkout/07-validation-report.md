@@ -13,12 +13,12 @@
 | # | Gate                          | Status | Detail                                              |
 |---|-------------------------------|--------|-----------------------------------------------------|
 | 1 | Spotless format               | pass   | 0 files reformatted                                 |
-| 2 | Checkstyle                    | pass   | 0 violations                                        |
+| 2 | Checkstyle                    | pass   | 0 violations (main + test sources, `.claude/maven/checkstyle.xml`) |
 | 3 | Compile + Error Prone         | pass   | 0 errors, 0 warnings                                |
 | 4 | SpotBugs                      | pass   | 0 bugs                                              |
-| 5 | ArchUnit                      | pass   | 5/5 rules (`giftcardInternalIsHidden`, `giftcardDoesNotDependOnOrder`, `noCyclesBetweenTopLevelPackages`, two pre-existing) |
-| 6 | Unit tests (Surefire)         | pass   | 14 tests, 0 failures, 0 errors, 0 skipped           |
-| 7 | Integration tests (Failsafe)  | pass   | 4 tests, 0 failures, 0 errors                       |
+| 5 | ArchUnit                      | pass   | 7/7 rules — `ArchitectureTests` (`giftcardImplIsPrivate`, `giftcardDoesNotDependOnOrder`, `noCyclesBetweenTopLevelPackages`) and `ConventionsTest` (4 rules) |
+| 6 | Unit + slice tests (Surefire) | pass   | 14 tests, 0 failures, 0 errors, 0 skipped           |
+| 7 | Integration tests (Failsafe)  | pass   | 6 tests, 0 failures, 0 errors                       |
 | 8 | JaCoCo coverage (overall)     | pass   | line 92.4%, branch 91.1% (floor: 90%)               |
 |   | New-code coverage             | pass   | 100% (138/138 changed lines)                        |
 | 9 | PIT mutation                  | pass   | kill rate 86%, 4 survived (3 justified, 1 killed in follow-up) |

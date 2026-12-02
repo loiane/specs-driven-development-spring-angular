@@ -29,7 +29,7 @@ See [README.md](README.md#repository-layout). Briefly:
 
 1. Open an issue describing the change, especially for new skills, new phases, or any change to a phase exit contract.
 2. Create a branch.
-3. Edit the asset in **`.claude/`** — the canonical source (e.g. `.claude/skills/<name>/SKILL.md`). Guardrails are the exception: edit `.github/instructions/` and `.windsurf/rules/` by hand.
+3. Edit the asset in **`.claude/`** — the canonical source (e.g. `.claude/skills/<name>/SKILL.md`). Guardrails are the exception: edit `.github/instructions/` and `.windsurf/rules/` by hand, and keep the root `AGENTS.md` in step with them.
 4. **Regenerate** the Copilot and Windsurf copies: `tools/generate-platforms.sh`. Never edit generated files under `.github/{skills,templates,checklists,maven,agents,prompts}` or `.windsurf/{skills,templates,checklists,maven,workflows}`; the CI parity check fails if they are stale.
 5. Run locally before pushing:
 

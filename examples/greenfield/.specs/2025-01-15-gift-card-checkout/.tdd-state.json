@@ -1,56 +1,72 @@
 {
-  "active_task": null,
   "feature_id": "2025-01-15-gift-card-checkout",
+  "active_task": null,
   "tasks": {
     "T-001": {
       "phase": "done",
+      "red_at": "2025-01-16T09:12:40Z",
+      "red_test_signature": "com.example.checkout.giftcard.GiftCardRedemptionIT#appliesCardThatCoversSubtotal",
+      "red_failure_excerpt": "AssertionFailedError: Status expected:<200 OK> but was:<404 NOT_FOUND>",
+      "green_at": "2025-01-16T11:47:05Z",
+      "last_command": "./mvnw -q verify",
+      "last_result": "9 tests, 0 failures",
       "files_in_scope": [
         "src/main/resources/db/migration/V1__gift_cards.sql",
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardCodeHasher.java",
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardEntity.java",
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardRepository.java",
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardRedemptionEntity.java",
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardRedemptionRepository.java",
-        "src/test/java/com/example/checkout/giftcard/internal/GiftCardCodeHasherTest.java",
-        "src/test/java/com/example/checkout/giftcard/internal/GiftCardRepositoryIT.java"
-      ],
-      "acs_covered": [],
-      "red_failure_excerpt": "NoClassDefFoundError: GiftCardCodeHasher"
+        "src/main/resources/openapi/openapi.yaml",
+        "src/main/java/com/example/checkout/giftcard/api/GiftCardController.java",
+        "src/main/java/com/example/checkout/giftcard/api/GiftCardRedemptionService.java",
+        "src/main/java/com/example/checkout/giftcard/api/dto/RedeemRequest.java",
+        "src/main/java/com/example/checkout/giftcard/api/dto/RedeemCommand.java",
+        "src/main/java/com/example/checkout/giftcard/api/dto/GiftCardRedemptionResult.java",
+        "src/main/java/com/example/checkout/giftcard/model/GiftCardEntity.java",
+        "src/main/java/com/example/checkout/giftcard/model/GiftCardRedemptionEntity.java",
+        "src/main/java/com/example/checkout/giftcard/repository/GiftCardRepository.java",
+        "src/main/java/com/example/checkout/giftcard/repository/GiftCardRedemptionRepository.java",
+        "src/main/java/com/example/checkout/giftcard/service/GiftCardCodeHasher.java",
+        "src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java",
+        "src/main/java/com/example/checkout/giftcard/service/GiftCardProperties.java",
+        "src/test/java/com/example/checkout/ArchitectureTests.java",
+        "src/test/java/com/example/checkout/ConventionsTest.java",
+        "src/test/java/com/example/checkout/giftcard/GiftCardRedemptionIT.java",
+        "src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java",
+        "src/test/java/com/example/checkout/giftcard/api/GiftCardContractTest.java",
+        "src/test/java/com/example/checkout/giftcard/service/GiftCardCodeHasherTest.java"
+      ]
     },
     "T-002": {
       "phase": "done",
+      "red_at": "2025-01-17T09:03:18Z",
+      "red_test_signature": "com.example.checkout.giftcard.service.GiftCardRedemptionServiceImplRejectionTest#rejectsUnknownCode",
+      "red_failure_excerpt": "AssertionFailedError: expected: Rejected[errorCode=gift_card.unknown] but threw: NoSuchElementException",
+      "green_at": "2025-01-17T10:21:52Z",
+      "last_command": "./mvnw -q verify",
+      "last_result": "17 tests, 0 failures",
       "files_in_scope": [
-        "src/main/java/com/example/checkout/giftcard/api/GiftCardRedemptionService.java",
-        "src/main/java/com/example/checkout/giftcard/api/GiftCardRedemptionResult.java",
-        "src/main/java/com/example/checkout/giftcard/api/RedeemCommand.java",
-        "src/main/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionService.java",
-        "src/test/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionServiceTest.java",
-        "src/test/java/com/example/checkout/giftcard/internal/GiftCardRedemptionIT.java"
-      ],
-      "acs_covered": ["AC-001", "AC-005"],
-      "red_failure_excerpt": "expected: Applied[...] but was: <service does not exist>"
+        "src/main/resources/openapi/openapi.yaml",
+        "src/main/java/com/example/checkout/giftcard/api/GiftCardController.java",
+        "src/main/java/com/example/checkout/giftcard/api/dto/GiftCardRedemptionResult.java",
+        "src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java",
+        "src/test/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImplRejectionTest.java",
+        "src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java",
+        "src/test/java/com/example/checkout/giftcard/api/GiftCardContractTest.java"
+      ]
     },
     "T-003": {
       "phase": "done",
+      "red_at": "2025-01-17T13:30:11Z",
+      "red_test_signature": "com.example.checkout.giftcard.IdempotentRedeemIT#sameKeyTwiceAppliesOnce",
+      "red_failure_excerpt": "AssertionFailedError: expected remainingBalance 7500 but was 5000 (card debited twice)",
+      "green_at": "2025-01-17T14:42:36Z",
+      "last_command": "./mvnw -q verify",
+      "last_result": "20 tests, 0 failures",
       "files_in_scope": [
-        "src/main/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionService.java",
-        "src/main/java/com/example/checkout/giftcard/internal/IdempotencyStore.java",
-        "src/test/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionServiceRejectionTest.java",
-        "src/test/java/com/example/checkout/giftcard/internal/IdempotentRedeemIT.java"
-      ],
-      "acs_covered": ["AC-002", "AC-003", "AC-004", "AC-006"],
-      "red_failure_excerpt": "expected: Rejected[gift_card.unknown] but threw: NoSuchElementException"
-    },
-    "T-004": {
-      "phase": "done",
-      "files_in_scope": [
-        "src/main/java/com/example/checkout/giftcard/internal/GiftCardController.java",
         "src/main/resources/openapi/openapi.yaml",
-        "src/test/java/com/example/checkout/giftcard/internal/GiftCardControllerTest.java",
-        "src/test/java/com/example/checkout/giftcard/internal/GiftCardContractTest.java"
-      ],
-      "acs_covered": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-006"],
-      "red_failure_excerpt": "POST /orders/{id}/gift-card -> 404 (no controller)"
+        "src/main/java/com/example/checkout/giftcard/api/GiftCardController.java",
+        "src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java",
+        "src/main/java/com/example/checkout/giftcard/service/IdempotencyStore.java",
+        "src/test/java/com/example/checkout/giftcard/IdempotentRedeemIT.java",
+        "src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java"
+      ]
     }
   }
 }

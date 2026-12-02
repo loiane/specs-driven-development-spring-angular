@@ -7,13 +7,16 @@ A new Spring Boot 4 service. Demonstrates the full happy-path flow.
 ```
 greenfield/
 ├── pom.xml                                  # wired to the harness
-├── checkstyle.xml                           # minimal config
+├── checkstyle.xml                           # copied from .claude/maven/checkstyle.xml
 ├── src/
 │   ├── main/java/com/example/checkout/
 │   │   ├── CheckoutApplication.java         # @SpringBootApplication
-│   │   ├── giftcard/                        # one module (top-level package)
-│   │   │   ├── api/                         # public API package
-│   │   │   └── internal/                    # private impl (ArchUnit-enforced)
+│   │   ├── giftcard/                        # one feature (top-level package)
+│   │   │   ├── api/                         # published: controller, service interface
+│   │   │   │   └── dto/                     # request/response records
+│   │   │   ├── model/                       # entities        ┐
+│   │   │   ├── repository/                  # repositories    ├ private (ArchUnit-enforced)
+│   │   │   └── service/                     # implementation  ┘
 │   │   └── shared/
 │   └── main/resources/
 │       ├── application.yaml
@@ -21,6 +24,7 @@ greenfield/
 │       └── openapi/openapi.yaml
 │   └── test/java/com/example/checkout/
 │       ├── ArchitectureTests.java           # ArchUnit boundary + cycle rules
+│       ├── ConventionsTest.java             # ArchUnit convention rules (archunit-rules skill)
 │       └── giftcard/...
 └── .specs/
     └── 2025-01-15-gift-card-checkout/
@@ -50,12 +54,16 @@ them in order:
 3. [`03-design.md`](./.specs/2025-01-15-gift-card-checkout/03-design.md) — module
    boundaries, REST contract, persistence, error model.
 4. [`04-tasks.md`](./.specs/2025-01-15-gift-card-checkout/04-tasks.md) — three
-   tasks, each tied to ACs.
+   vertical-slice tasks, each tied to ACs.
 5. [`05-implementation-log.md`](./.specs/2025-01-15-gift-card-checkout/05-implementation-log.md)
-   — the four TDD blocks per task, with failing-test excerpts.
-6. [`07-validation-report.md`](./.specs/2025-01-15-gift-card-checkout/07-validation-report.md)
+   — one block per TDD phase transition (red, green, refactor, simplify, done),
+   in the format the `log-tdd-state-transition` hook writes.
+6. [`06-test-plan.md`](./.specs/2025-01-15-gift-card-checkout/06-test-plan.md)
+   — the coverage matrix and representative tests (`@Tag` + `@DisplayName`,
+   Testcontainers 2.x, `@MockitoBean`, `RestTestClient`).
+7. [`07-validation-report.md`](./.specs/2025-01-15-gift-card-checkout/07-validation-report.md)
    — the harness verdict.
-7. [`08-code-review.md`](./.specs/2025-01-15-gift-card-checkout/08-code-review.md)
+8. [`08-code-review.md`](./.specs/2025-01-15-gift-card-checkout/08-code-review.md)
    — the pre-commit review.
 
 The Java source files are abbreviated; the methodology output is the focus.

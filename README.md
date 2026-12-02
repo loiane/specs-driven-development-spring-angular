@@ -71,6 +71,7 @@ git clone --depth=1 https://github.com/loiane/specs-driven-development-spring-an
 
 # Copy only what you need (skip the agent dirs you won't use):
 cp -r /tmp/sdd/docs /tmp/sdd/examples .
+cp /tmp/sdd/AGENTS.md .     # cross-tool guardrails (merge by hand if you already have one)
 cp -r /tmp/sdd/.claude   .   # if you use Claude Code
 cp -r /tmp/sdd/.github   .   # if you use Copilot   (merges with existing .github/)
 cp -r /tmp/sdd/.windsurf .   # if you use Windsurf
@@ -174,6 +175,7 @@ The same gates the agent runs are reachable from a normal terminal:
 ## Repository layout
 
 ```text
+AGENTS.md         cross-tool always-on rules (Claude Code, Codex, Cursor, Devin, Copilot, Windsurf; .claude/CLAUDE.md imports it)
 docs/             methodology · harness-principles · spec-format · platform-mapping · artifact-contract
 .claude/          agents · skills · commands · hooks · templates · checklists · maven · settings.json   (Claude Code)
 .github/          agents · prompts · instructions · skills · templates · checklists · maven · scripts · workflows/   (Copilot + CI)

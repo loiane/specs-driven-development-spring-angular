@@ -8,6 +8,10 @@ Each platform directory (`.claude/`, `.github/`, `.windsurf/`) carries its own c
 
 `.claude/` is the **canonical source**. `tools/generate-platforms.sh` writes the Copilot (`.github/`) and Windsurf (`.windsurf/`) copies of skills, templates, checklists, Maven fragments, agents, and slash commands, rewriting paths and translating frontmatter. Guardrails (`.github/instructions/`, `.windsurf/rules/`) are hand-maintained per platform because they compensate for each platform's enforcement model. The CI workflow `.github/workflows/toolkit-ci.yml` runs `tools/check-parity.sh`, which fails if any generated file is stale or a guardrail is missing on one platform.
 
+## `AGENTS.md` — the cross-tool baseline
+
+The root `AGENTS.md` is a short, tool-neutral copy of the always-on rules. Claude Code, Copilot, Windsurf, Devin, Codex, and Cursor all read it, so the core guardrails apply even in tools this toolkit has no dedicated directory for. Claude Code stops reading `AGENTS.md` once a project has its own `CLAUDE.md`, so `.claude/CLAUDE.md` imports it with `@../AGENTS.md`. The richer per-platform guardrails (`.github/instructions/`, `.windsurf/rules/`) and the Claude hooks still apply on top.
+
 ## Mapping table
 
 | Concept | Claude Code | GitHub Copilot | Windsurf |
