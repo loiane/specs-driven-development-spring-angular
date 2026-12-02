@@ -22,7 +22,7 @@ Follow `tdd-red-green-refactor` exactly. Frontend specifics:
 - **Red:** smallest failing test (component / service / route / e2e as appropriate). Every user-facing validation rule gets an explicit invalid-input test. Record `red_failure_excerpt` from the first lines of the failing `ng test` output — production Angular files are blocked until it is set.
 - **Green:** smallest change in `files_in_scope`; run targeted tests, then the suite for the changed scope.
 - **Refactor / simplify:** re-run tests after each step; finish with lint + typecheck + tests.
-- Apply `angular-developer` for production code. Extract string or numeric literals repeated in a file into a `const` / `readonly` constant.
+- Apply `angular-developer` for production code. Extract string or numeric literals repeated in a file into a `const` / `readonly` constant (strings are enforced by `sonarjs/no-duplicate-string` in `eslint.config.mjs`).
 - Update the frontend rows of `06-test-plan.md` and traceability entries.
 
 ## Project-specific Angular choices

@@ -159,7 +159,7 @@ Better — test at the real consumer (a controller, JPA entity lifecycle, schedu
 
 ### 9. Extract repeated literals to local constants
 
-Any string or numeric literal that appears **twice or more** in the same file should be extracted to a `private static final` constant. For strings this is enforced by Checkstyle `MultipleStringLiterals` (`.windsurf/maven/checkstyle.xml`); numbers are a judgment call.
+Any string or numeric literal that appears **twice or more** in the same file should be extracted to a `private static final` constant. For strings this is enforced by Checkstyle `MultipleStringLiterals` (`.windsurf/maven/checkstyle.xml`) and, in Angular code, by `sonarjs/no-duplicate-string` (`.windsurf/frontend/eslint.config.mjs`, strings of 10+ characters); numbers are a judgment call.
 
 Bad:
 

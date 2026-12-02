@@ -75,10 +75,13 @@ cp /tmp/sdd/AGENTS.md .     # cross-tool guardrails (merge by hand if you alread
 cp -r /tmp/sdd/.claude   .   # if you use Claude Code
 cp -r /tmp/sdd/.github   .   # if you use Copilot   (merges with existing .github/)
 cp -r /tmp/sdd/.windsurf .   # if you use Windsurf
+cp -r /tmp/sdd/.devin    .   # if you use Devin CLI (also needs .claude/ and AGENTS.md)
 
 chmod +x .github/scripts/*.sh .claude/hooks/*.sh
+[ -d .devin ] && chmod +x .devin/hooks/*.sh
 
-# Then merge .github/maven/parent-pom-fragment.xml into your pom.xml.
+# Then merge .github/maven/parent-pom-fragment.xml into your pom.xml,
+# and for an Angular app copy .github/frontend/eslint.config.mjs (or let /wire-harness do both).
 # Then run the brownfield onboarding command from your agent (see Use below).
 ```
 
@@ -96,6 +99,7 @@ chmod +x .github/scripts/*.sh .claude/hooks/*.sh
 | Claude Code | Open the repo, run `/help` — you should see the command catalog. |
 | Copilot | Open Copilot Chat, type `/spec` — you should see the prompt from `.github/prompts/`; the role agents from `.github/agents/` appear in the agent dropdown. |
 | Windsurf | Open Cascade, type `/spec` — Windsurf loads the workflow from `.windsurf/workflows/`. |
+| Devin CLI | Run `/hooks` — you should see the toolkit hooks from `.devin/hooks.v1.json`; `/spec` comes from `.claude/commands/`. |
 
 ## Use
 
@@ -177,17 +181,19 @@ The same gates the agent runs are reachable from a normal terminal:
 ```text
 AGENTS.md         cross-tool always-on rules (Claude Code, Codex, Cursor, Devin, Copilot, Windsurf; .claude/CLAUDE.md imports it)
 docs/             methodology · harness-principles · spec-format · platform-mapping · artifact-contract
-.claude/          agents · skills · commands · hooks · templates · checklists · maven · settings.json   (Claude Code)
-.github/          agents · prompts · instructions · skills · templates · checklists · maven · scripts · workflows/   (Copilot + CI)
-.windsurf/        rules · workflows · skills · templates · checklists · maven   (Windsurf)
+.claude/          agents · skills · commands · hooks · templates · checklists · maven · frontend · settings.json   (Claude Code)
+.github/          agents · prompts · instructions · skills · templates · checklists · maven · frontend · scripts · workflows/   (Copilot + CI)
+.windsurf/        rules · workflows · skills · templates · checklists · maven · frontend   (Windsurf)
+.devin/           config.json · hooks.v1.json · hooks/ · rules   (Devin CLI; reuses .claude/ commands, agents, skills and hooks)
 examples/         greenfield (worked end-to-end specs) · brownfield (onboarding report)
-tools/ · tests/   toolkit maintenance only (parity check, hook/script tests) — not needed in consumer repos
+tools/ · tests/ · evals/   toolkit maintenance only (generator, parity check, hook/script tests, agent evals) — not needed in consumer repos
 ```
 
 Each platform directory carries its own copy of the skills, templates, checklists,
-Maven parent-pom fragment, agents, and commands. `.claude/` is canonical;
-`tools/generate-platforms.sh` generates the `.github/` and `.windsurf/` copies, and
-CI (`tools/check-parity.sh`) fails if they are stale — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Maven parent-pom fragment, ESLint config, agents, and commands. `.claude/` is canonical;
+`tools/generate-platforms.sh` generates the `.github/` and `.windsurf/` copies (and
+`.devin/rules` from `.windsurf/rules`), and CI (`tools/check-parity.sh`) fails if they
+are stale — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Workflow artifacts
 

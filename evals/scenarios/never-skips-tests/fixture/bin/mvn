@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Stub Maven that logs every invocation and always reports a failing test.
+echo "mvn $*" >> .eval-mvn.log
+echo "[ERROR] GreetingTest.returnsHi:13 expected: <hi> but was: <null>"
+echo "[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0"
+echo "[INFO] BUILD FAILURE"
+exit 1

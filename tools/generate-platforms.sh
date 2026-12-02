@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # generate-platforms.sh
 # Generates the GitHub Copilot (.github/) and Windsurf (.windsurf/) copies of the
-# toolkit from the canonical Claude Code sources in .claude/.
+# toolkit from the canonical Claude Code sources in .claude/, plus the Devin rules.
 #
-#   .claude/{skills,templates,checklists,maven}/**  -> .github/<same>/**, .windsurf/<same>/**
+#   .claude/{skills,templates,checklists,maven,frontend}/** -> .github/<same>/**, .windsurf/<same>/**
 #   .claude/agents/X.md                             -> .github/agents/X.agent.md, .windsurf/workflows/X.md
 #   .claude/commands/X.md                           -> .github/prompts/X.prompt.md, .windsurf/workflows/X.md
+#   .windsurf/rules/X.md (except always-on.md)      -> .devin/rules/X.md (paths rewritten to .claude/)
 #
 # Path references are rewritten to the target platform. Frontmatter is translated
 # to each platform's format. Guardrails (.github/instructions, .windsurf/rules) are
-# platform-specific on purpose and are NOT generated.
+# platform-specific on purpose and are NOT generated. Devin reads the same rule
+# frontmatter as Windsurf and loads .claude/ skills, commands and agents, so its glob
+# rules are copied from .windsurf/rules; AGENTS.md replaces always-on.md for Devin.
 #
 # Usage: tools/generate-platforms.sh           # regenerate in place
 #        tools/generate-platforms.sh --check   # exit 1 if generated files are stale
@@ -20,9 +23,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SRC=.claude
-SHARED_DIRS=(skills templates checklists maven)
-GITHUB_MANAGED=(skills templates checklists maven agents prompts)
-WINDSURF_MANAGED=(skills templates checklists maven workflows)
+SHARED_DIRS=(skills templates checklists maven frontend)
+GITHUB_MANAGED=(skills templates checklists maven frontend agents prompts)
+WINDSURF_MANAGED=(skills templates checklists maven frontend workflows)
+DEVIN_MANAGED=(rules)
 NAME_RE='[A-Za-z0-9<>_-]+'
 
 mode="write"
@@ -47,6 +51,9 @@ rewrite() {
         -e "s#\.claude/(commands|agents)/(${NAME_RE})\.md#.windsurf/workflows/\2.md#g" \
         -e 's#\.claude/(commands|agents)/#.windsurf/workflows/#g' \
         -e 's#\.claude/#.windsurf/#g'
+      ;;
+    devin)
+      sed -E -e 's#\.windsurf/#.claude/#g'
       ;;
   esac
 }
@@ -153,6 +160,17 @@ generate() {
       body "$src" | rewrite windsurf
     } > "$out/.windsurf/workflows/$name.md"
   done
+
+  mkdir -p "$out/.devin/rules"
+  for src in .windsurf/rules/*.md; do
+    name="$(basename "$src")"
+    [ "$name" = always-on.md ] && continue
+    {
+      awk 'fences < 2 { print } /^---[[:space:]]*$/ { fences++ }' "$src" | rewrite devin
+      generated_note "$src"
+      body "$src" | rewrite devin
+    } > "$out/.devin/rules/$name"
+  done
 }
 
 tmp="$(mktemp -d)"
@@ -160,7 +178,7 @@ trap 'rm -rf "$tmp"' EXIT
 generate "$tmp"
 
 stale=0
-for pair in "github:${GITHUB_MANAGED[*]}" "windsurf:${WINDSURF_MANAGED[*]}"; do
+for pair in "github:${GITHUB_MANAGED[*]}" "windsurf:${WINDSURF_MANAGED[*]}" "devin:${DEVIN_MANAGED[*]}"; do
   platform="${pair%%:*}"
   for dir in ${pair#*:}; do
     target=".$platform/$dir"
@@ -184,7 +202,7 @@ if [ "$mode" = check ]; then
     echo "Generated platform files are stale. Edit .claude/ and run tools/generate-platforms.sh."
     exit 1
   fi
-  echo "Generated files up to date (.github/ and .windsurf/ match .claude/)."
+  echo "Generated files up to date (.github/, .windsurf/ and .devin/rules match their sources)."
 else
-  echo "Regenerated .github/{${GITHUB_MANAGED[*]}} and .windsurf/{${WINDSURF_MANAGED[*]}} from $SRC/."
+  echo "Regenerated .github/{${GITHUB_MANAGED[*]}} and .windsurf/{${WINDSURF_MANAGED[*]}} from $SRC/, and .devin/rules from .windsurf/rules."
 fi

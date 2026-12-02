@@ -34,6 +34,8 @@ Hooks (Claude), guardrails (Copilot, Windsurf), and CI all invoke the **same** `
 
 Layers 1–6 always run. 7–10 are required for `/validate`. PIT is incremental locally, full in CI nightly.
 
+Angular apps have their own gates, run by `angular-validator`: ESLint (the toolkit rules in `.claude/frontend/eslint.config.mjs`, the frontend counterpart of `checkstyle.xml`), typecheck, unit tests, and build.
+
 ## Coverage policy
 
 - **Hard floor: 90%** line and branch (per package + overall, generated code excluded). Below this, the harness fails.

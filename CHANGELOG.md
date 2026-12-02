@@ -8,6 +8,12 @@ What counts as a breaking change for this toolkit is defined in [CONTRIBUTING.md
 
 ## [Unreleased]
 
+### Added
+
+- Angular ESLint starter config (`.claude/frontend/eslint.config.mjs`, generated to `.github/frontend/` and `.windsurf/frontend/`), the frontend counterpart of `checkstyle.xml`. It turns the Angular guardrails into lint errors: standalone components, `inject()`, OnPush, signal outputs, no `any`, no `HttpClient`/`httpResource` or hardcoded URLs in components, template accessibility, no focused or skipped tests, and no repeated string literals (`eslint-plugin-sonarjs`). `/wire-harness` installs it into sibling Angular apps, and `angular-validator` treats a missing or weakened config as an error.
+- Devin CLI support (`.devin/`). Devin already imports `.claude/` commands, agents, skills, and `AGENTS.md`. `.devin/hooks.v1.json` runs the Claude hooks on Devin's `edit`, `write`, `apply_patch`, and `exec` tools through `.devin/hooks/run-claude-hook.sh`, and `.devin/rules/` is generated from `.windsurf/rules/`. `.devin/config.json` mirrors the Claude permissions and turns off the duplicate Copilot and Windsurf imports.
+- Behavioural evals (`evals/`): four scenarios that run a real agent against a fixture and grade the files it leaves behind. They cover raising open questions instead of inventing defaults, no production code before a recorded red test, never skipping tests, and never committing without permission. Run them with `evals/run.sh` or the manual `Toolkit evals` workflow. `tests/run.sh` checks the graders with stub agents.
+
 ## [0.2.0] — 2026-12-02
 
 The first release since 0.1.0. It contains breaking changes (see *Changed*); under [SemVer 0.x](https://semver.org/spec/v2.0.0.html#spec-item-4) they ship as a minor bump.

@@ -1,0 +1,55 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "^(edit|write|apply_patch)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh block-impl-without-failing-test.sh"
+        },
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh enforce-files-in-scope.sh"
+        },
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh block-progress-on-open-questions.sh"
+        }
+      ]
+    },
+    {
+      "matcher": "^exec$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh forbid-skip-flags.sh"
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^(edit|write|apply_patch)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh auto-format-touched.sh"
+        },
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh log-tdd-state-transition.sh"
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/run-claude-hook.sh route-natural-language-aliases.sh"
+        }
+      ]
+    }
+  ]
+}

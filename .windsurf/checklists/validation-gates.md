@@ -14,6 +14,7 @@ Used by `spring-validator` to gate exit from Phase 6.
 - [ ] Mutation: no surviving mutants in changed packages (or ADR-justified).
 - [ ] Contract: OpenAPI diff produces no breaking changes (or ADR-justified).
 - [ ] Security: no new High/Critical CVEs (suppressions tracked in `dependency-check-suppressions.xml`).
+- [ ] Angular (when frontend files changed, run by `angular-validator`): ESLint with the toolkit rules from `.windsurf/frontend/eslint.config.mjs`, typecheck, unit tests, build.
 
 ## Reports parsed
 

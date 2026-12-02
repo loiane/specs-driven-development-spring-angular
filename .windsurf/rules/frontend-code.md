@@ -28,6 +28,8 @@ Apply skills: `.windsurf/skills/angular-developer/SKILL.md`, `.windsurf/skills/c
 - Avoid hardcoded API URLs in components; route all calls through services.
 - Keep templates accessible: semantic buttons/inputs, labels, and keyboard-operable controls.
 
+Enforced by ESLint, not memory: `.windsurf/frontend/eslint.config.mjs` (copied into the app as `eslint.config.mjs` by `/wire-harness`) fails the lint gate on non-standalone components, constructor injection, missing OnPush, decorator outputs, `any`, `HttpClient`/`httpResource` or hardcoded URLs in components, inaccessible templates, focused or skipped tests, and repeated string literals. `ng lint` must pass before a task is done.
+
 ## Test rules
 
 - Add/maintain component/service tests for new behavior.

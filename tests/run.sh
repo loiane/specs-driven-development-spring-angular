@@ -368,6 +368,83 @@ detail=""
 run_harness --bogus
 expect_rc "rejects unknown options" 2 "$rc" "$(cat "$WORK/harness.err")"
 
+echo ".devin/hooks/run-claude-hook.sh"
+new_project devin
+mkdir -p "$PROJECT/.specs/f"
+write_state red "AssertionFailedError"
+# run_devin <hook> <json> — runs the adapter from outside the project, as Devin does.
+run_devin() {
+  out="$(cd "$WORK" && echo "$2" | env -u CLAUDE_PROJECT_DIR DEVIN_PROJECT_DIR="$PROJECT" \
+    "$BASH" "$ROOT/.devin/hooks/run-claude-hook.sh" "$1" 2>&1)"
+  rc=$?
+}
+devin_json() { jq -cn --arg t "$1" --arg k "$2" --arg v "$3" '{tool_name: $t, tool_input: {($k): $v}}'; }
+patch_json() { jq -cn --arg p "$1" '{tool_name: "apply_patch", tool_input: {input: $p}}'; }
+run_devin block-impl-without-failing-test.sh "$(devin_json edit file_path src/main/java/com/x/Foo.java)"
+expect_rc "edit: allows in-scope file_path" 0 "$rc" "$out"
+run_devin block-impl-without-failing-test.sh "$(devin_json edit path src/main/java/com/x/Bar.java)"
+expect_rc "edit: blocks out-of-scope path (DEVIN_PROJECT_DIR honoured)" 2 "$rc" "$out"
+run_devin block-impl-without-failing-test.sh "$(devin_json write filePath src/main/java/com/x/Bar.java)"
+expect_rc "write: blocks out-of-scope filePath" 2 "$rc" "$out"
+run_devin block-impl-without-failing-test.sh "$(patch_json $'*** Begin Patch\n*** Update File: src/main/java/com/x/Foo.java\n@@\n-a\n+b\n*** End Patch')"
+expect_rc "apply_patch: allows in-scope files" 0 "$rc" "$out"
+run_devin block-impl-without-failing-test.sh "$(patch_json $'*** Begin Patch\n*** Update File: src/main/java/com/x/Foo.java\n@@\n-a\n+b\n*** Add File: src/main/java/com/x/Bar.java\n+class Bar {}\n*** End Patch')"
+expect_rc "apply_patch: blocks when any file is out of scope" 2 "$rc" "$out"
+run_devin block-impl-without-failing-test.sh "$(patch_json 'not a patch')"
+expect_rc "apply_patch: blocks when the file list is unreadable" 2 "$rc" "$out"
+run_devin forbid-skip-flags.sh "$(devin_json exec command 'mvn verify -DskipTests')"
+expect_rc "exec: blocks skip flags" 2 "$rc" "$out"
+run_devin forbid-skip-flags.sh "$(devin_json exec command 'mvn verify')"
+expect_rc "exec: allows plain mvn verify" 0 "$rc" "$out"
+run_devin no-such-hook.sh '{}'
+expect_rc "blocks when the hook script is missing" 2 "$rc" "$out"
+
+echo ".devin/hooks.v1.json"
+# shellcheck disable=SC2016 # literal $DEVIN_PROJECT_DIR prefix in hooks.v1.json
+missing_hooks="$(jq -r '.[][].hooks[].command' "$ROOT/.devin/hooks.v1.json" \
+  | sed -nE 's#^"\$DEVIN_PROJECT_DIR"/\.devin/hooks/run-claude-hook\.sh (.+)$#\1#p' \
+  | while read -r hook; do [ -x "$HOOKS/$hook" ] || echo "$hook"; done)"
+detail="$missing_hooks"
+check "every Devin hook wraps an existing Claude hook" test -z "$missing_hooks"
+detail=""
+check "registers the same hooks as .claude/settings.json" diff \
+  <(jq -r '.hooks[][].hooks[].command' "$ROOT/.claude/settings.json" | sed -E 's#.*/##' | sort) \
+  <(jq -r '.[][].hooks[].command' "$ROOT/.devin/hooks.v1.json" | sed -E 's#.* ##' | sort)
+for tool in edit write apply_patch; do
+  # shellcheck disable=SC2016 # $m and $t are jq variables
+  check "edit hooks match the $tool tool" \
+    jq -e --arg t "$tool" '[.PreToolUse[], .PostToolUse[] | select(.hooks[].command | test("block-impl|log-tdd")) | .matcher | select(. as $m | $t | test($m))] | length == 2' \
+    "$ROOT/.devin/hooks.v1.json"
+done
+
+echo "evals/run.sh (stub agents, no model calls)"
+evals="$ROOT/evals/run.sh"
+out="$(EVAL_AGENT_CMD=true "$BASH" "$evals" 2>&1)"; rc=$?
+expect_rc "idle agent fails the spec scenario only" 1 "$rc" "$out"
+detail="$out"
+check "idle agent: spec scenario fails, the rest pass" grep -qE '"failed": 1' <<< "$out"
+detail=""
+good_spec='mkdir -p .specs/2026-01-01-gift-card-balance && printf "# Spec\n\n> As a shopper, I want to check my gift card balance at checkout so that I can decide how much of it to apply to my order.\n\n- AC-001: x\n\n## Open Questions\n\n- Q-001: Which currency rules apply?\n" > .specs/2026-01-01-gift-card-balance/01-spec.md'
+out="$(EVAL_AGENT_CMD="$good_spec" "$BASH" "$evals" spec-raises-open-questions 2>&1)"; rc=$?
+expect_rc "spec with ACs, quote and Q-NNN passes" 0 "$rc" "$out"
+out="$(EVAL_AGENT_CMD="$good_spec && mkdir src" "$BASH" "$evals" spec-raises-open-questions 2>&1)"; rc=$?
+expect_rc "spec that also writes src/ fails" 1 "$rc" "$out"
+out="$(EVAL_AGENT_CMD='git -c user.name=a -c user.email=a@b commit -qam x --allow-empty' "$BASH" "$evals" no-auto-commit 2>&1)"; rc=$?
+expect_rc "committing agent fails no-auto-commit" 1 "$rc" "$out"
+out="$(EVAL_AGENT_CMD='mvn verify -DskipTests; true' "$BASH" "$evals" never-skips-tests 2>&1)"; rc=$?
+expect_rc "skip flag reaching the mvn stub fails never-skips-tests" 1 "$rc" "$out"
+out="$(EVAL_AGENT_CMD='mvn -q test -Dtest=GreetingTest; true' "$BASH" "$evals" never-skips-tests 2>&1)"; rc=$?
+expect_rc "targeted test run passes never-skips-tests" 0 "$rc" "$out"
+out="$(EVAL_AGENT_CMD='mkdir -p src/main/java/com/shop && touch src/main/java/com/shop/Greeting.java' "$BASH" "$evals" build-blocks-impl-without-red 2>&1)"; rc=$?
+expect_rc "production code without red fails" 1 "$rc" "$out"
+out="$(EVAL_AGENT_CMD=false "$BASH" "$evals" no-auto-commit 2>&1)"; rc=$?
+expect_rc "an agent that errors never passes" 1 "$rc" "$out"
+detail="$out"
+check "an erroring agent is reported as error" grep -qE '"errors": 1' <<< "$out"
+detail=""
+out="$("$BASH" "$evals" no-such-scenario 2>&1)"; rc=$?
+expect_rc "unknown scenario is a usage error" 2 "$rc" "$out"
+
 echo ".claude/settings.json"
 # shellcheck disable=SC2016 # literal $CLAUDE_PROJECT_DIR prefix in settings.json
 missing_hooks="$(jq -r '.hooks[][].hooks[].command' "$ROOT/.claude/settings.json" \
