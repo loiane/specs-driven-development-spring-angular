@@ -18,6 +18,9 @@ This folder contains all Claude Code configuration. It is fully self-contained â
 ```
 
 Each agent, skill, and command file contains the complete definition (not a thin pointer).
+**This folder is the canonical source.** `tools/generate-platforms.sh` generates the Copilot
+(`.github/`) and Windsurf (`.windsurf/`) copies of agents, commands, skills, templates,
+checklists, and Maven fragments from it.
 Cross-IDE parity is maintained: the same prompt across Claude Code, Copilot, and Windsurf
 produces the same artifacts. Corresponding files:
 

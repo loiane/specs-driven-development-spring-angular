@@ -1,6 +1,7 @@
 ---
 description: Run /ship — see .windsurf/workflows/ship.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/ship.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /ship
 
 **Phase:** 8 — ship (post-commit, pre-deploy hygiene)

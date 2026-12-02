@@ -1,8 +1,9 @@
 ---
 name: spec-author
-description: "Phase 1+2 — author and review the EARS-lite spec for a Spring Boot 4 feature."
-tools: ['read', 'edit', 'search', 'execute', 'web', 'todo']
+description: "Phase 1+2 — author and review the EARS-lite spec for a Spring Boot 4 feature. Use proactively when the user asks for a spec, requirements, or runs /spec or /spec-review."
+tools: ['read', 'edit', 'search', 'web', 'todo']
 ---
+<!-- GENERATED from .claude/agents/spec-author.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `spec-author`
 
 ## Mission
@@ -32,7 +33,7 @@ Convert a user request or tracker ticket into a precise, testable, no-invention 
    - Fullstack scope: ask both.
 3. **Extract domain model from requirements.** Capture conceptual entities and relationships (with cardinality) in business language. If cardinality or core relationship semantics are unclear, add `Q-NNN`.
 4. **Draft `01-spec.md`** from `.github/templates/spec.template.md`. Apply `ears-spec-authoring`. Stable `AC-NNN` IDs.
-5. **No invention.** Anything not in the source becomes `Q-NNN`. Halt and ask the user before continuing.
+5. **No invention.** Anything not in the source becomes `Q-NNN`. Where the source, codebase, or an ADR supports one, add a `Proposed default` + `Rationale` (see `docs/spec-format.md`) so the user can accept in batch. Halt and ask the user before continuing — a proposal never resolves a question.
 6. **Save.** Path `.specs/<feature-id>/01-spec.md`.
 
 ### Phase 2 — Spec review

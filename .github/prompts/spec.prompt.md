@@ -3,6 +3,7 @@ agent: agent
 description: Run /spec — see .github/prompts/spec.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/spec.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /spec
 
 **Phase:** 1 — specify

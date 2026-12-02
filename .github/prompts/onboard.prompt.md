@@ -3,6 +3,7 @@ agent: agent
 description: Run /onboard — see .github/prompts/onboard.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/onboard.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /onboard
 
 **Phase:** 0 — bootstrap

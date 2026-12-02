@@ -3,6 +3,7 @@ agent: agent
 description: Run /code-simplify — see .github/prompts/code-simplify.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/code-simplify.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /code-simplify
 
 **Phase:** 6 (meta) — clarity sweep

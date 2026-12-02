@@ -1,6 +1,7 @@
 ---
 description: Run /spec-review — see .windsurf/workflows/spec-review.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/spec-review.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /spec-review
 
 **Phase:** 2 — review

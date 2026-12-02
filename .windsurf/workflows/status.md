@@ -1,6 +1,7 @@
 ---
 description: Run /status — see .windsurf/workflows/status.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/status.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /status
 
 **Phase:** meta — read-only

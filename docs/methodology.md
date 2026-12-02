@@ -27,7 +27,7 @@ For large features (Epics), Phase 3 runs as two substeps:
 - **Always ask the user** before finalizing the artifact. Answers move to `## Resolved Questions` with the user's verbatim text and a timestamp.
 - **No silent defaults.** Real decisions either come from the user or get an explicit ADR.
 - **Phase-exit gate.** A phase cannot advance while `Q-NNN` items are unresolved, unless the user explicitly marks them `deferred` with a recorded rationale.
-- **Implementation invariant.** `spring-implementer` and `spring-test-engineer` refuse to act on tasks whose source AC or design section still references an unresolved `Q-NNN`.
+- **Implementation invariant.** `spring-implementer` and `angular-implementer` refuse to act on tasks whose source AC or design section still references an unresolved `Q-NNN`.
 
 This is enforced by templates (`templates/`), checklists (`checklists/`), and the `block-progress-on-open-questions` hook.
 
@@ -93,7 +93,7 @@ Walks the spec against the spec-review checklist. Anything unclear becomes a new
 - Notes: ...
 ```
 
-Tasks are sized at roughly 1–4 hours. Cross-task tests live in phase 5.
+Each task is one **vertical slice**: a coherent, independently reviewable and committable behavior change (for example, one endpoint end to end with its validation and persistence). Cross-task tests live in phase 5.
 
 ### Epic mode (large features)
 
@@ -112,28 +112,30 @@ Epic mode rules:
 
 ## Phase 4 — Implement (TDD)
 
-**Owner:** `spring-test-engineer` + `spring-implementer`
+**Owner:** `spring-implementer` (backend) / `angular-implementer` (frontend)
 **Artifacts:** `05-implementation-log.md`, `.specs/<feature-id>/.tdd-state.json`
 **Command:** `/build <task-id>`
 **Skills:** `tdd-red-green-refactor`, `junit5-testcontainers-patterns`, `clarity-over-cleverness`
 
-Strict **red → green → refactor** per task, orchestrated by `/build`:
+Strict **red → green → refactor → simplify** per task, orchestrated by `/build`. One agent per stack runs the whole loop:
 
-1. **Red.** `spring-test-engineer` writes the smallest failing test(s) for the task's `Test-IDs`. Run them. They MUST fail for the expected reason. Append a red entry to `05-implementation-log.md` and update `.tdd-state.json`.
-2. **Green.** `spring-implementer` writes the minimum production code to turn them green. Rerun. Append a green entry.
-3. **Refactor + Simplify.** Refactor with the suite green; then `/code-simplify` automatically runs the clarity-over-cleverness pass. Rerun tests + `mvn -q verify` for the touched module. Append the refactor + simplify entries.
+1. **Red.** Write the smallest failing test(s) for the task's `Test-IDs`. Run them. They MUST fail for the expected reason. Record the failure in `.tdd-state.json`.
+2. **Green.** Write production code until they pass; run the module suite.
+3. **Refactor + Simplify.** Refactor with the suite green; then apply the clarity-over-cleverness pass. Run `mvn -q verify` for the touched module so Checkstyle and the ArchUnit convention rules execute.
 
-The `block-impl-without-failing-test` hook enforces the red-before-green invariant; production code edits are refused until a new test is observed failing.
+Each phase change appends a block to `05-implementation-log.md`. On Claude Code the `log-tdd-state-transition` hook writes it from `.tdd-state.json`; on other platforms the agent writes it in the same format.
+
+The red-before-green invariant is enforced mechanically, not by splitting the work across agents: the `block-impl-without-failing-test` hook (Claude Code) and the production-code guardrails (Copilot, Windsurf) refuse production edits until a test has been recorded failing. Conventions that can be checked by the build (repeated literals, `@DisplayName`, controller validation, no `Pageable` parameters) are Checkstyle / ArchUnit rules rather than agent prose.
 
 ## Phase 5 — Test (broaden + harden)
 
-**Owner:** `spring-test-engineer`
+**Owner:** `spring-implementer` / `angular-implementer`
 **Artifact:** `06-test-plan.md`
 **Skills:** `archunit-rules`, `openapi-contract-first`, `junit5-testcontainers-patterns`
 
 Adds cross-cutting tests not tied to a single task:
 
-- ArchUnit verification rules (boundaries, cycles, naming)
+- ArchUnit verification rules (boundaries, cycles, naming) and the `ConventionsTest` convention rules
 - OpenAPI contract tests
 - Property-based tests where useful
 - **Integration tests with Testcontainers are mandatory** when Testcontainers is detected (Failsafe-managed `*IT.java`). If absent, propose adding it (with an ADR) or fall back to `@DataJpaTest`/embedded slices and record the gap.
@@ -163,7 +165,7 @@ Any AC without a covering test, or any orphan test/code without an AC link, is f
 
 Reviews the diff against the spec, design, conventions, security baseline, and test quality (incl. mutation survivors). Findings are classified `blocker | major | minor | nit`, ending with an `approve | request-changes` verdict.
 
-Commit is gated on **zero blockers/majors** or a documented waiver. Request-changes loops back to `spring-implementer` (or `spring-test-engineer`); the affected phases re-run and review repeats.
+Commit is gated on **zero blockers/majors** or a documented waiver. Request-changes loops back to `spring-implementer` / `angular-implementer`; the affected phases re-run and review repeats.
 
 ## Baselines (brownfield)
 
@@ -176,8 +178,8 @@ Commit is gated on **zero blockers/majors** or a documented waiver. Request-chan
 | 1. Specify | `01-spec.md` | `spec-author` | No `Q-NNN` unresolved |
 | 2. Review specs | `02-spec-review.md` | `spec-author` | Checklist green |
 | 3. Plan | `03-design.md`, `04-tasks.md` (+ `03-epic-design.md`, `03a-epic-roadmap.md` for Epics) | `spring-architect` | All AC traced; no `Q-NNN`; Epic artifacts approved when Epic mode is active |
-| 4. Implement | `05-implementation-log.md` | `spring-test-engineer` + `spring-implementer` | Each task: red→green→refactor logged |
-| 5. Test | `06-test-plan.md` | `spring-test-engineer` | Cross-cutting suite mapped |
+| 4. Implement | `05-implementation-log.md` | `spring-implementer` / `angular-implementer` | Each task: red→green→refactor logged |
+| 5. Test | `06-test-plan.md` | `spring-implementer` / `angular-implementer` | Cross-cutting suite mapped |
 | 6. Validate | `07-validation-report.md`, `07a-traceability.md` | `spring-validator` | Harness green; full traceability |
 | 7. Code review | `08-code-review.md` | `spring-code-reviewer` | Zero blockers/majors |
 | 8. Ship (optional) | `09-ship-plan.md` | `spring-code-reviewer` | All pre-deploy gates green |
@@ -203,6 +205,6 @@ Performance is treated as a cross-cutting concern, not a phase. Apply `skills/pe
 
 - Phase 3 (Plan) touches a hot path, a new query, a new external call, or anything with a stated SLO.
 - Phase 4 (Build) executes a task explicitly targeting performance.
-- Phase 7 (Review) inspects a diff for N+1 queries, unbounded lists, virtual-thread pinning, missing pagination, untimed external calls, or other antipatterns.
+- Phase 7 (Review) inspects a diff for N+1 queries, unbounded lists, missing pagination, untimed external calls, or other antipatterns.
 
 The rule is **measure first**: no perf change ships without a profile artifact (async-profiler, JFR, JMH, Micrometer histogram, or `EXPLAIN ANALYZE`) and a before/after delta recorded in `05-implementation-log.md`.

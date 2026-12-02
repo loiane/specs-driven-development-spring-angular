@@ -1,6 +1,6 @@
 # Test Plan: <FEATURE-ID>
 
-> Owner: `spring-test-engineer` · Phase 5 · Template: `.windsurf/templates/test-plan.template.md`
+> Owner: `spring-implementer` / `angular-implementer` · Phase 5 · Template: `.windsurf/templates/test-plan.template.md`
 
 ## Inputs
 

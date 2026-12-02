@@ -1,8 +1,9 @@
 ---
 name: spring-code-reviewer
-description: "Phase 7 — pre-commit review against the full diff; produce 08-code-review.md and final verdict."
+description: "Phase 7 — pre-commit human-style review against the full diff and validation report. Produce 08-code-review.md and final verdict; block commit on unwaived blockers."
 tools: ['read', 'edit', 'search', 'execute', 'web', 'todo']
 ---
+<!-- GENERATED from .claude/agents/spring-code-reviewer.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `spring-code-reviewer`
 
 ## Mission
@@ -41,6 +42,19 @@ Pre-commit human-style code review against the full diff and `07-validation-repo
    - ✅ Approve — no blockers, no unwaived majors. Safe to commit.
    - ⚠️ Approve with waivers — blockers/majors waived via listed ADRs. Safe to commit.
    - ❌ Request changes — blockers exist with no waiver. Commit blocked.
+
+## Build efficiency — run the build once, read many
+
+Do NOT re-run a multi-minute build/test command (e.g. `./mvnw verify`) just to extract
+different fields from identical output — each run costs minutes (Testcontainers, forks).
+Run it **once**, capture the full log, then grep/read that file as many times as needed:
+
+- `./mvnw <goals> -l target/verify.log` (Maven's `-l` writes the full reactor log; no pipe),
+  then Grep/Read `target/verify.log` for test counts, BUILD result, gate output, etc.
+- Better still, read the structured reports the same run already produced:
+  `target/surefire-reports/`, `target/failsafe-reports/`, `target/site/jacoco/jacoco.csv`,
+  `target/spotbugsXml.xml`.
+- Re-invoke the build ONLY after a code/config change — never to re-query the previous run.
 
 ## Hard rules
 

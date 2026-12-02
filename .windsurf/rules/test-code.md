@@ -22,4 +22,4 @@ Apply `.windsurf/skills/junit5-testcontainers-patterns/SKILL.md` and `.windsurf/
 - `Thread.sleep` for sync (use Awaitility).
 - Hard-coded host ports.
 - Mocking the SUT.
-- `@MockBean` (deprecated; use `@MockitoBean`).
+- `@MockBean` (removed in Spring Boot 4; use `@MockitoBean`).

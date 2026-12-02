@@ -3,6 +3,7 @@ agent: agent
 description: Run /review — see .github/prompts/review.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/review.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /review
 
 **Phase:** 6 — pre-commit code review

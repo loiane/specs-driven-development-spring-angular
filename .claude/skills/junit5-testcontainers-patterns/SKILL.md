@@ -26,7 +26,7 @@ authoritative_references:
 
 ## Naming + traceability
 
-- **Every `@Test` and `@ParameterizedTest` method MUST carry `@DisplayName`.** No exceptions — write the display name *before* the test body so articulating it forces clarity about what the test verifies. (Project rule: `feedback_displayname_on_every_test.md`.)
+- Every `@Test` and `@ParameterizedTest` method carries `@DisplayName` — enforced by the ArchUnit `ConventionsTest` (see `archunit-rules`). Write it before the test body; it forces clarity about what the test verifies.
 - The full annotation block on every test method is **all three** lines, in this order:
 
   ```java
@@ -36,10 +36,9 @@ authoritative_references:
   void appliesExpiredGiftCard() { ... }
   ```
 
-- Display-name format for AC-traced tests: `"<T-ID>: given <precondition>, when <action>, then <outcome>"`. Short BDD-style sentence is acceptable for utility/regression tests not tied to a specific AC.
+- Display-name format for AC-traced tests: `"AC-NNN: given <precondition>, when <action>, then <outcome>"`. Short BDD-style sentence is acceptable for utility/regression tests not tied to a specific AC.
 - `@Tag("AC-NNN")` makes the test machine-readable for the traceability matrix.
 - One AC per test method when feasible.
-- The simplify phase audits every newly-authored or modified test in the diff for `@DisplayName` — that's the safety net if the red phase missed it.
 
 ## Testcontainers with `@ServiceConnection` (Spring Boot 4)
 
@@ -49,7 +48,7 @@ authoritative_references:
 class GiftCardRepositoryTest {
 
     @Container @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
     @Autowired GiftCardRepository repo;
 
@@ -66,7 +65,8 @@ class GiftCardRepositoryTest {
 
 Key points:
 
-- `@ServiceConnection` replaces `@DynamicPropertySource` boilerplate in Boot 3+.
+- **Testcontainers 2.x** (managed by Boot 4): module artifacts are prefixed (`org.testcontainers:testcontainers-postgresql`, `testcontainers-junit-jupiter`), container classes moved to per-module packages (`org.testcontainers.postgresql.PostgreSQLContainer`) and dropped the self-type generic. Old `org.testcontainers:postgresql` coordinates and `PostgreSQLContainer<?>` are 1.x.
+- `@ServiceConnection` replaces `@DynamicPropertySource` boilerplate.
 - One container **per test class** (or static across the suite via a base class).
 - Pin the image tag (`postgres:17-alpine`, never `postgres:latest`).
 - For Kafka, RabbitMQ, Redis — same pattern, official Testcontainers module + `@ServiceConnection`.
@@ -104,7 +104,7 @@ class CheckoutControllerTest {
 }
 ```
 
-Use Spring Boot 4's `@MockitoBean` (replaces deprecated `@MockBean`).
+Use `@MockitoBean` (`org.springframework.test.context.bean.override.mockito`); `@MockBean` was removed in Spring Boot 4.
 
 ## Fixtures
 
@@ -127,4 +127,4 @@ Use Spring Boot 4's `@MockitoBean` (replaces deprecated `@MockBean`).
 |---|---|---|
 | `status().isUnprocessableEntity()` | `status().is(422)` | Removed in Spring MVC Test 7.0 |
 | `new MappingJackson2HttpMessageConverter()` in `standaloneSetup` | Remove the `.setMessageConverters()` call entirely | `MappingJackson2HttpMessageConverter` is removed in Spring 7; `standaloneSetup` auto-registers Jackson from the classpath — no explicit converter needed |
-| `@MockBean` | `@MockitoBean` | Deprecated in Spring Boot 4; import from `org.springframework.test.context.bean.override.mockito` |
+| `@MockBean` | `@MockitoBean` | Removed in Spring Boot 4 (deprecated since 3.4); import from `org.springframework.test.context.bean.override.mockito` |

@@ -17,7 +17,7 @@ You are working in a workspace that uses the spec-driven workflow defined in `do
 ## Hard rules — phases 1, 2, 3 (spec, spec-review, design + tasks)
 
 - **Never invent.** No silent default for: DB engine, auth scheme, error envelope, pagination, units, currency, retention, etc.
-- When you would otherwise pick a default, write a `Q-NNN` line in the active artifact's `## Open Questions` section and **halt** for the user.
+- When you would otherwise pick a default, write a `Q-NNN` line in the active artifact's `## Open Questions` section and **halt** for the user. You may attach a `Proposed default` + `Rationale` sub-bullet (see `docs/spec-format.md`); it is only a suggestion — the question stays open until the user answers (individually or "accept all proposed").
 - Quote source tickets verbatim — never paraphrase requirements.
 - AC IDs (`AC-NNN`) and task IDs (`T-NNN`) are stable; never renumber.
 - For Epic-sized work, produce high-level Epic artifacts first (`03-epic-design.md`, `03a-epic-roadmap.md`) before slice-level `03-design.md` and `04-tasks.md`.
@@ -54,7 +54,7 @@ Apply `.github/skills/spring-boot-4-conventions/SKILL.md`:
 - Package by feature/domain, not by layer (top-level packages are bounded contexts with `api/` as published surface; DTOs go in `api/dto/`; domain exceptions go in `api/exception/`; controllers go directly in `api/`; private impl in `model/`, `repository/`, `service/` sub-packages — use typed sub-packages when a feature has multiple classes of the same type; cross-cutting exception handler lives in `shared/exception/`).
 - `@HttpExchange` / `RestClient` for outbound HTTP (no new `RestTemplate`).
 - Records for DTOs.
-- `@MockitoBean` (not deprecated `@MockBean`).
+- `@MockitoBean` (`@MockBean` was removed in Spring Boot 4).
 - Slice tests over `@SpringBootTest` whenever possible.
 - **No Lombok** in any new code (use records and explicit constructors).
 

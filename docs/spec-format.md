@@ -34,9 +34,14 @@ Tooling parses specs line by line, so ACs and open questions must use these exac
 | --- | --- | --- |
 | Acceptance criterion | `- AC-001: <EARS sentence>` (one bullet; continuation lines indented) | `.github/scripts/traceability.sh` |
 | Open question | `- Q-001: <question>` under `## Open Questions`, with indented sub-bullets | `.claude/hooks/block-progress-on-open-questions.sh` |
+| Proposed default (optional sub-bullets) | `- Proposed default: <option>` and `- Rationale: <why, citing source/codebase>` | not parsed — a proposal never resolves a question |
 | Question status (indented sub-bullet) | `- Status: open` · `- Status: deferred — <rationale>` · `- Status: resolved <YYYY-MM-DD> — <answer>` | same hook — `deferred`/`resolved` entries do not block |
 
-Resolved questions move to `## Resolved Questions`. For backward compatibility the parsers also accept `- **AC-001** — …` and `### AC-001: …`, but new specs should use the canonical form.
+Resolved questions move to `## Resolved Questions`.
+
+### Proposed defaults
+
+An agent may attach a `Proposed default` (with a `Rationale` grounded in the source ticket, the codebase, or an existing ADR) so the user can answer quickly. A proposal is **not** a decision: the question stays `Status: open` and the phase still halts. The user may reply per question or in batch — e.g. "accept all proposed", or "accept all proposed except Q-003". Only then does the agent move each accepted question to `## Resolved Questions` with `Status: resolved <YYYY-MM-DD> — <answer> (accepted proposed default)`. Omit the proposal when there is no grounded basis for one. For backward compatibility the parsers also accept `- **AC-001** — …` and `### AC-001: …`, but new specs should use the canonical form.
 
 ## Spec template
 
@@ -69,6 +74,8 @@ See the platform copy of `spec.template.md` (e.g. [.claude/templates/spec.templa
 - Q-001: <question>
   - Why it matters: <impact>
   - Candidate options: <option-A>, <option-B>
+  - Proposed default: <option-A>   (optional)
+  - Rationale: <why — cite source, codebase, or ADR>   (required with a proposal)
   - Status: open
 
 ## Resolved Questions
@@ -109,6 +116,8 @@ Allow a customer to redeem a gift card during checkout, reducing the order total
 - Q-001: Should redemptions on a cancelled order be reversed automatically, or require a separate refund flow?
   - Why it matters: determines whether the redemption service needs to subscribe to order-cancelled events.
   - Candidate options: (a) auto-reverse on cancel, (b) manual refund flow, (c) reject cancel while gift card applied.
+  - Proposed default: (a) auto-reverse on cancel
+  - Rationale: `OrderCancelledEvent` already exists in `orders/api/event/` and the loyalty-points feature reverses on it the same way.
   - Status: open
 
 ## Resolved Questions

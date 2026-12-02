@@ -182,10 +182,10 @@ examples/         greenfield (worked end-to-end specs) · brownfield (onboarding
 tools/ · tests/   toolkit maintenance only (parity check, hook/script tests) — not needed in consumer repos
 ```
 
-Each platform directory currently carries its own copy of the skills,
-templates, checklists, and Maven parent-pom fragment. The CI workflow
-(`.github/workflows/toolkit-ci.yml`) enforces that these copies stay in lockstep via
-`tools/check-parity.sh` — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Each platform directory carries its own copy of the skills, templates, checklists,
+Maven parent-pom fragment, agents, and commands. `.claude/` is canonical;
+`tools/generate-platforms.sh` generates the `.github/` and `.windsurf/` copies, and
+CI (`tools/check-parity.sh`) fails if they are stale — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Workflow artifacts
 
@@ -199,8 +199,8 @@ Each feature lives under `.specs/<feature-id>/`:
 | `03a-epic-roadmap.md` | Plan (Epic mode) | `spring-architect` / `angular-architect` |
 | `03-design.md` | Plan | `spring-architect` / `angular-architect` |
 | `04-tasks.md` | Plan | `spring-architect` / `angular-architect` |
-| `05-implementation-log.md` | Implement (TDD) | `spring-implementer` + `spring-test-engineer` / `angular-implementer` + `angular-test-engineer` |
-| `06-test-plan.md` | Test | `spring-test-engineer` / `angular-test-engineer` |
+| `05-implementation-log.md` | Implement (TDD) | `spring-implementer` / `angular-implementer` |
+| `06-test-plan.md` | Test | `spring-implementer` / `angular-implementer` |
 | `07-validation-report.md` | Validate | `spring-validator` / `angular-validator` |
 | `07a-traceability.md` | Validate | `spring-validator` / `angular-validator` |
 | `08-code-review.md` | Code review | `spring-code-reviewer` / `angular-code-reviewer` |

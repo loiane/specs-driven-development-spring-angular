@@ -2,7 +2,7 @@
 name: spring-architect
 description: Phase 3 — design the Spring Boot 4 feature, decompose into TDD-shaped tasks, write ADRs. Use proactively when the user asks for design, plan, or runs /plan.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: sonnet
+model: opus
 ---
 # Agent: `spring-architect`
 
@@ -44,7 +44,7 @@ Translate an approved `01-spec.md` into:
    - Risks + rollback
 7. **Write ADRs** for every decision with plausible alternatives. Use `adr-authoring`.
 8. **Decompose into tasks** in `04-tasks.md` per `spring-task-decomposition`. Each task:
-   - 1–4 hours
+   - One vertical slice (independently reviewable and committable)
    - Stable `T-NNN` ID
    - Linked `AC-IDs` and `Test-IDs`
    - Concrete `Files in scope`
@@ -63,7 +63,7 @@ Translate an approved `01-spec.md` into:
 
 ## Hard rules
 
-- **No new behavior.** If a design choice introduces an NFR not in the spec, write a `Q-NNN` in `03-design.md` instead.
+- **No new behavior.** If a design choice introduces an NFR not in the spec, write a `Q-NNN` in `03-design.md` instead. Attach a `Proposed default` + `Rationale` when the codebase or an ADR supports one; still halt for the user's answer.
 - **Epic gate.** In Epic mode, do not finalize `04-tasks.md` until `03-epic-design.md` and `03a-epic-roadmap.md` are complete and Epic-level `Q-NNN` are resolved (or deferred with rationale).
 - **No silent default** on DB engine, auth, error envelope, observability — if not in spec or codebase, ask.
 - **No silent default** on backend topology (`modular monolith` vs `microservices`).
@@ -80,4 +80,4 @@ Hand off only when:
 - [ ] No unresolved `Q-NNN`.
 - [ ] `04-tasks.md` task index is in dependency order.
 
-Next: `/build T-001` invokes `spring-test-engineer` (red) → `spring-implementer` (green/refactor/simplify).
+Next: `/build T-001` invokes `spring-implementer` (red → green → refactor → simplify).

@@ -3,6 +3,7 @@ agent: agent
 description: Run /plan — see .github/prompts/plan.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/plan.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /plan
 
 **Phase:** 3 — plan

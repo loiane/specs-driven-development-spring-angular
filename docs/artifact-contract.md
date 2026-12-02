@@ -12,8 +12,8 @@ Every feature produces these files, in order. Phase advance is gated on the prio
     ├── 03a-epic-roadmap.md         # phase 3a (optional, Epic mode) — owner: spring-architect
     ├── 03-design.md                # phase 3 — owner: spring-architect
     ├── 04-tasks.md                 # phase 3 — owner: spring-architect
-    ├── 05-implementation-log.md    # phase 4 — owners: spring-test-engineer + spring-implementer
-    ├── 06-test-plan.md             # phase 5 — owner: spring-test-engineer
+    ├── 05-implementation-log.md    # phase 4 — owner: spring-implementer / angular-implementer
+    ├── 06-test-plan.md             # phase 5 — owner: spring-implementer / angular-implementer
     ├── 07-validation-report.md     # phase 6 — owner: spring-validator
     ├── 07a-traceability.md         # phase 6 — owner: spring-validator
     ├── 08-code-review.md           # phase 7 — owner: spring-code-reviewer
@@ -63,6 +63,8 @@ Runtime file maintained by `/build` and read by the `block-impl-without-failing-
       "red_test_signature": "com.example.X.shouldRejectExpiredCard",
       "red_failure_excerpt": "AssertionFailedError: expected 400 but was 200",
       "green_at": null,
+      "last_command": "./mvnw -q test -Dtest=XTest",
+      "last_result": "1 failed",
       "files_in_scope": ["src/main/java/.../X.java", "src/test/java/.../XTest.java"]
     }
   }
@@ -72,6 +74,8 @@ Runtime file maintained by `/build` and read by the `block-impl-without-failing-
 A production-code edit (Java under `src/main/**`, or an Angular `*.ts`/`*.html`/`*.scss`/`*.css` file under `src/` other than `*.spec.ts`) is allowed only when the active task's `phase` is `red`, `green`, `refactor`, or `simplify` AND `red_at` is set AND `red_failure_excerpt` is non-empty AND the file is listed in `files_in_scope`.
 
 Every transition is also appended to `.specs/<feature-id>/.tdd-audit.log` by the `log-tdd-state-transition` hook (Claude Code). Commit it with the other artifacts; it is the record that red came before green.
+
+The same hook appends a `### T-NNN · <phase> · <timestamp>` block to `05-implementation-log.md` with `last_command`, `last_result`, and (for `red`) the failure excerpt, so the agent only adds a short rationale. On Copilot and Windsurf, which have no hooks, the agent writes the block itself in the same format.
 
 ## Forbidden
 

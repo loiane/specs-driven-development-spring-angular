@@ -3,6 +3,7 @@ agent: agent
 description: Run /epic-plan — see .github/prompts/epic-plan.prompt.md for the authoritative spec.
 tools: ['read', 'edit', 'search', 'execute', 'todo']
 ---
+<!-- GENERATED from .claude/commands/epic-plan.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /epic-plan
 
 **Phase:** 3a — Epic planning

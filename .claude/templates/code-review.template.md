@@ -91,7 +91,7 @@ Severities:
 ## Verdict
 
 - [ ] **approve** — proceed to `/commit`
-- [ ] **request-changes** — return to `spring-implementer` (or `spring-test-engineer`); rerun `/build`/`/test`/`/validate`/`/review` as needed.
+- [ ] **request-changes** — return to `spring-implementer` / `angular-implementer`; rerun `/build`/`/test`/`/validate`/`/review` as needed.
 
 Reviewer: `spring-code-reviewer`
 Date: <YYYY-MM-DD>

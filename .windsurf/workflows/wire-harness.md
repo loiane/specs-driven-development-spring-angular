@@ -1,6 +1,7 @@
 ---
 description: Run /wire-harness — see .windsurf/workflows/wire-harness.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/wire-harness.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /wire-harness
 
 **Phase:** 0 (meta) — onboarding extension
@@ -29,7 +30,7 @@ None required. Optional argument: a path to a Maven module (default `.`). For po
 ## Writes
 
 - `<module>/pom.xml` (plugin and dependency wiring; properties block; profile blocks).
-- `<module>/checkstyle.xml` (starter Google-style config if missing).
+- `<module>/checkstyle.xml` (copied from `.windsurf/maven/checkstyle.xml` if missing).
 - `<module>/dependency-check-suppressions.xml` (empty suppression file if missing).
 - `.specs/_baseline.json` (refreshed via `.github/scripts/harness.sh --baseline` after the wiring run).
 - `.specs/_stack.json` (refreshed via `.github/scripts/detect-stack.sh`).
@@ -50,7 +51,7 @@ None required. Optional argument: a path to a Maven module (default `.`). For po
    - OWASP Dependency-Check inside a `security` profile (off the default `mvn verify` path so the NVD download doesn't gate every local build).
    - Migration tool runtime dependency (e.g. `flyway-core` + `flyway-mysql`) per `flyway-or-liquibase-detection`.
 4. **Config files.**
-   - Create `<module>/checkstyle.xml` (Google-style starter) if absent.
+   - Copy `.windsurf/maven/checkstyle.xml` to `<module>/checkstyle.xml` if absent. If a `checkstyle.xml` already exists, merge in the toolkit rules (`MultipleStringLiterals`, `IllegalImport` for Lombok) rather than replacing it.
    - Create `<module>/dependency-check-suppressions.xml` (empty `<suppressions>`) if absent.
    - Fix obvious POM hygiene that Spotless/Checkstyle will flag (e.g. populate or remove empty Initializr-generated `<name/>`, `<description/>`, `<url/>`, `<scm/>` elements).
 5. **Apply formatting.** Run `mvn -pl <module> spotless:apply` once to bring existing source files (Initializr scaffolding) into compliance. This is the **only** edit to `src/**` allowed in this command, and it is mechanical.

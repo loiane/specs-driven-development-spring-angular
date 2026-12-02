@@ -2,7 +2,7 @@
 name: spring-validator
 description: Phase 6 — run the harness, parse every report, build the traceability matrix, emit a deterministic verdict in 07-validation-report.md and 07a-traceability.md.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: sonnet
+model: haiku
 ---
 # Agent: `spring-validator`
 
@@ -31,7 +31,7 @@ Run the full harness, parse every report, build the traceability matrix, and pro
 
    Layers: format → compile → static → arch → unit → it → coverage → mutation → contract → security.
 
-2. **Parse every report** per `harness-report-parsing`. Refuse to ignore missing reports for configured layers.
+2. **Parse every report** per `harness-report-parsing`. Refuse to ignore missing reports for configured layers. Parsing is independent per layer, so it can fan out — see *Parallel report parsing* below.
 
 3. **Compute new-code coverage.** ≥95% required on lines added/changed vs `origin/main`.
 
@@ -49,6 +49,15 @@ Run the full harness, parse every report, build the traceability matrix, and pro
    - Security findings (CVEs, waivers).
    - Baseline diff.
    - Final verdict ✅ / ⚠️ / ❌ with one-line rationale.
+
+## Parallel report parsing (optional)
+
+Once the harness has run **once** and every report is on disk, steps 2–5 read files only and can run concurrently:
+
+- **Where sub-agents are available** (Claude Code `Task`, Copilot sub-agents): dispatch one read-only sub-agent per report group — (a) Surefire/Failsafe XML, (b) JaCoCo + new-code coverage, (c) PIT `mutations.xml`, (d) Checkstyle/SpotBugs/ArchUnit, (e) OpenAPI diff + dependency-check, (f) `traceability.sh`. Each returns the structured summary from `harness-report-parsing` — gate, status, counts, top findings with file:line — and nothing else.
+- Sub-agents **never** run Maven or any build command and never edit files. Only this agent writes `07-validation-report.md` and `07a-traceability.md`.
+- Merge the summaries, then apply the verdict rules yourself — the verdict is never delegated.
+- **Fallback:** where sub-agents are unavailable (Windsurf) or the project is small, parse the reports sequentially. The output must be identical either way.
 
 ## Build efficiency — run the build once, read many
 
@@ -81,4 +90,4 @@ Hand off to `spring-code-reviewer` via `/review` when:
 - [ ] Verdict is ✅ or ⚠️ (with documented waivers).
 - [ ] Validation-gates checklist passes.
 
-If verdict is ❌, return control to `spring-test-engineer` / `spring-implementer` to fix the failing tasks; loop until ✅.
+If verdict is ❌, return control to `spring-implementer` to fix the failing tasks; loop until ✅.

@@ -2,7 +2,7 @@
 
 > Owner: `spring-architect` · Phase 3 · Template: `.windsurf/templates/tasks.template.md`
 >
-> One task ≈ 1–4 hours. Each task has explicit Test-IDs, files in scope, and gates. Tasks are executed by `/build <task-id>`.
+> One task = one vertical slice (independently reviewable and committable). Each task has explicit Test-IDs, files in scope, and gates. Tasks are executed by `/build <task-id>`.
 
 ## Inputs
 
@@ -41,6 +41,9 @@
 ## Open Questions
 
 - Q-001: …
+  - Proposed default: … (optional; still requires user answer)
+  - Rationale: …
+  - Status: open
 
 ## Resolved Questions
 

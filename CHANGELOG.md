@@ -24,12 +24,26 @@ What counts as a breaking change for this toolkit is defined in [CONTRIBUTING.md
 - `tools/check-parity.sh` now also checks that every agent, slash command, and guardrail exists on all three platforms.
 - `harness.sh` and `check-new-code-coverage.sh` tests in `tests/run.sh` (fake `mvn` on `PATH`, single-line JaCoCo report).
 
+- `tools/generate-platforms.sh` — `.claude/` is now the canonical source; the script generates the Copilot (`.github/`) and Windsurf (`.windsurf/`) skills, templates, checklists, Maven fragments, agents, prompts, and workflows. `check-parity.sh` runs it in `--check` mode.
+- `.claude/maven/checkstyle.xml` starter config (`MultipleStringLiterals`, `IllegalImport` for Lombok, unused/star imports, braces, empty catch).
+- ArchUnit `ConventionsTest` in the `archunit-rules` skill: `@Validated` controllers, `@Valid` on `@RequestBody`, no `Pageable` controller parameters, `@DisplayName` on every test. Prose rules in skills now point to these checks.
+- `log-tdd-state-transition` hook now appends a `### T-NNN · <phase> · <timestamp>` block to `05-implementation-log.md`; `.tdd-state.json` gains `last_command` and `last_result`.
+- `Q-NNN` open questions may carry `Proposed default` + `Rationale` sub-bullets, and users can answer in batch ("accept all proposed"). Questions still block until answered.
+- Model tiering for Claude Code agents (`opus` for spec/design/review, `sonnet` for implementation, `haiku` for validators), documented in `docs/platform-mapping.md`.
+- Optional parallel report parsing in `spring-validator`, `angular-validator`, and `/validate`, with a sequential fallback.
+
 ### Removed
 
+- `spring-test-engineer` and `angular-test-engineer` agents on all three platforms (see *Changed*).
 - Committed `.DS_Store` files.
 
 ### Changed
 
+- **Breaking:** `spring-test-engineer` and `angular-test-engineer` are merged into `spring-implementer` and `angular-implementer`, which now own the whole red → green → refactor → simplify loop and Phase 5 (`/test`). Red-before-green is still enforced by the `block-impl-without-failing-test` hook.
+- Tasks are sized as vertical slices (one independently testable and committable use case) instead of 1–4 hours; `spring-task-decomposition`, the tasks template, and the design-review checklist are updated.
+- `tdd-red-green-refactor` skill rewritten for the single-agent loop; the "hardcode a constant" triangulation advice is dropped.
+- Skills trimmed to project opinions and recent API changes: Spring Boot 4 keeps virtual threads opt-in, `synchronized` no longer pins virtual threads on Java 24+ (JEP 491), `@MockBean` is removed in Boot 4, and Testcontainers 2.x package/artifact names.
+- ArchUnit version in the parent POM fragment raised to 1.4.1 (1.3.0 cannot read Java 25 class files); Checkstyle now also checks test sources.
 - Copilot custom agents moved from the legacy `.github/chatmodes/*.chatmode.md` format to `.github/agents/*.agent.md`, with a `name` field and the current tool aliases (`read`, `edit`, `search`, `execute`, `web`, `todo`). Prompt files use `agent: agent` instead of the deprecated `mode: agent`. The invalid `model: GPT-5` pin was removed, so agents and prompts use the model selected in chat.
 - Canonical spec line format documented in `docs/spec-format.md`: `- AC-NNN: <EARS sentence>` and `- Q-NNN: <question>` with a `Status:` sub-bullet. The `ears-spec-authoring` and `issue-tracker-ingestion` skills and the greenfield example now use it.
 - `traceability.sh` exits `1` when any AC has no linked test and `2` when no ACs are found (previously always `0`).

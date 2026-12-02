@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Starter Checkstyle config for the spec-driven harness.
+  Copy to <module>/checkstyle.xml (done by /wire-harness when absent).
+
+  Formatting is owned by Spotless (Google Java Format), so this file only carries
+  rules that encode toolkit conventions mechanically instead of as agent prose.
+  Add project-specific checks below; never delete the toolkit rules — freeze
+  brownfield violations with a suppressions file + ADR instead.
+-->
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <module name="SuppressWarningsFilter"/>
+
+  <module name="TreeWalker">
+    <module name="SuppressWarningsHolder"/>
+
+    <!-- Toolkit rule: a string literal repeated in the same file must be a named constant.
+         Applies to production AND test code (the POM sets includeTestSourceDirectory).
+         Annotation values (@DisplayName, @Tag, ...) are ignored by default. -->
+    <module name="MultipleStringLiterals">
+      <property name="allowedDuplicates" value="1"/>
+      <property name="ignoreStringsRegexp" value='^("|"")$|^"[\s,;:./-]*"$'/>
+    </module>
+
+    <!-- Hygiene that Spotless does not cover. -->
+    <module name="AvoidStarImport"/>
+    <module name="UnusedImports"/>
+    <module name="RedundantImport"/>
+    <module name="NeedBraces"/>
+    <module name="EmptyCatchBlock"/>
+    <module name="IllegalImport">
+      <property name="illegalPkgs" value="lombok, sun"/>
+    </module>
+  </module>
+</module>

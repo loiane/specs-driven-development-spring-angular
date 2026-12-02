@@ -99,6 +99,8 @@ Each fragment is a drop-in `<plugin>` block. Pin versions; `harness.sh` warns if
 </plugin>
 ```
 
+Start from `.claude/maven/checkstyle.xml`. It enforces the toolkit's "no repeated string literals" rule (`MultipleStringLiterals`) and bans Lombok imports, so agents don't have to remember those rules — the build fails instead.
+
 ## SpotBugs
 
 ```xml

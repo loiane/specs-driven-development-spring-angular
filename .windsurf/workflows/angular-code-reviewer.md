@@ -1,6 +1,7 @@
 ---
 description: "Phase 7 — pre-commit review of changed Angular files; produce findings in 08-code-review.md covering correctness, accessibility, performance, security, test quality, and clarity. Use when running /review for features that touch Angular source."
 ---
+<!-- GENERATED from .claude/agents/angular-code-reviewer.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # Agent: `angular-code-reviewer`
 
 ## Mission

@@ -87,6 +87,7 @@ check_questions() {
 check_questions "blocks on open '- Q-001:'" '## Open Questions\n\n- Q-001: x?\n  - Status: open\n' 2
 check_questions "blocks on legacy '- **Q-001** —'" '## Open Questions\n\n- **Q-001** — x?\n' 2
 check_questions "blocks on '### Q-001'" '## Open Questions\n\n### Q-001: x?\n' 2
+check_questions "blocks open question with proposed default" '## Open Questions\n\n- Q-001: x?\n  - Proposed default: y\n  - Rationale: resolved elsewhere in the codebase\n  - Status: open\n' 2
 check_questions "allows deferred question" '## Open Questions\n\n- Q-001: x?\n  - Status: deferred — later\n' 0
 check_questions "allows resolved questions section" '## Open Questions\n\n*(none)*\n\n## Resolved Questions\n\n- Q-001: x?\n  - Status: resolved 2026-01-01 — y\n' 0
 run_hook block-progress-on-open-questions.sh "$(edit_json "$PROJECT/src/main/java/A.java")"
@@ -162,6 +163,34 @@ for f in frontend/node_modules/x/src/index.ts frontend/angular.json frontend/pac
   run_hook block-impl-without-failing-test.sh "$(edit_json "$PROJECT/$f")"
   expect_rc "ignores $f" 0 "$rc" "$out"
 done
+
+echo "log-tdd-state-transition.sh"
+new_project tddlog
+mkdir -p "$PROJECT/.specs/f"
+state="$PROJECT/.specs/f/.tdd-state.json"
+impl_log="$PROJECT/.specs/f/05-implementation-log.md"
+log_state() {
+  jq -n --arg phase "$1" '{active_task: "T-001", tasks: {"T-001": {phase: $phase,
+    red_at: "2026-01-01T00:00:00Z", red_test_signature: "com.x.FooTest#rejects",
+    red_failure_excerpt: "AssertionFailedError: expected 400 but was 200",
+    last_command: "mvn -q -Dtest=FooTest test", last_result: ($phase + " result")}}}' > "$state"
+  run_hook log-tdd-state-transition.sh "$(edit_json "$state")"
+}
+log_state red
+expect_rc "logs red transition" 0 "$rc" "$out"
+detail="$(cat "$impl_log" 2>/dev/null)"
+check "red block has heading" grep -q '^### T-001 · red · ' "$impl_log"
+check "red block has failure excerpt" grep -q 'expected 400 but was 200' "$impl_log"
+check "red block has test signature" grep -qF "red_test_signature: \`com.x.FooTest#rejects\`" "$impl_log"
+log_state red
+check "same phase is not logged twice" test "$(grep -c '^### T-001 · red' "$impl_log")" -eq 1
+log_state green
+detail="$(cat "$impl_log" 2>/dev/null)"
+check "green block appended" grep -q '^### T-001 · green · ' "$impl_log"
+check "green block has command and result" grep -qF "last_result: \`green result\`" "$impl_log"
+check "green block omits red excerpt" test "$(grep -c 'expected 400' "$impl_log")" -eq 1
+check "audit log records both transitions" test "$(grep -c 'task=T-001 phase=' "$PROJECT/.specs/f/.tdd-audit.log")" -eq 2
+detail=""
 
 echo "route-natural-language-aliases.sh"
 new_project alias

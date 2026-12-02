@@ -35,7 +35,7 @@ esac
 # shellcheck disable=SC2012 # ls -t is needed to pick the most recently modified state file
 state_file="$(ls -t .specs/*/.tdd-state.json 2>/dev/null | head -n 1 || true)"
 if [ -z "$state_file" ] || [ ! -f "$state_file" ]; then
-  echo "BLOCKED: no .specs/<feature>/.tdd-state.json found. Run /build <task-id> so the test-engineer writes the failing test first." >&2
+  echo "BLOCKED: no .specs/<feature>/.tdd-state.json found. Run /build <task-id> so the failing test is written and recorded first." >&2
   exit 2
 fi
 

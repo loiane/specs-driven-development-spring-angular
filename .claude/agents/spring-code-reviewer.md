@@ -2,7 +2,7 @@
 name: spring-code-reviewer
 description: Phase 7 — pre-commit human-style review against the full diff and validation report. Produce 08-code-review.md and final verdict; block commit on unwaived blockers.
 tools: Read, Write, Glob, Grep, Bash
-model: sonnet
+model: opus
 ---
 # Agent: `spring-code-reviewer`
 

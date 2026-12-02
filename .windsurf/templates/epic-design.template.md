@@ -40,6 +40,9 @@
 ## Open Questions
 
 - Q-001: ...
+  - Proposed default: ... (optional; still requires user answer)
+  - Rationale: ...
+  - Status: open
 
 ## Resolved Questions
 

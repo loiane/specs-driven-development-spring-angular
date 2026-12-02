@@ -6,17 +6,17 @@ agent: spring-implementer
 # /build
 
 **Phase:** 4 — build (TDD)
-**Owning agent:** `.claude/agents/spring-implementer.md` (collaborates with `spring-test-engineer`)
+**Owning agent:** `.claude/agents/spring-implementer.md` (backend) or `.claude/agents/angular-implementer.md` (frontend)
 **Skills used:** `tdd-red-green-refactor`, `spring-boot-4-conventions`, `clarity-over-cleverness`, `junit5-testcontainers-patterns`, `spring-task-decomposition`
 
 ## Stack routing
 
-| Task type | Red step agent | Green/refactor/simplify agent |
-|---|---|---|
-| Backend (`src/main/java/**`, `src/test/java/**`) | `spring-test-engineer` | `spring-implementer` (this agent) |
-| Frontend (`src/**/*.ts`, `src/**/*.html`, `src/**/*.scss`) | `angular-test-engineer` | `angular-implementer` |
+| Task type | Agent (runs red → green → refactor → simplify) |
+|---|---|
+| Backend (`src/main/java/**`, `src/test/java/**`) | `spring-implementer` |
+| Frontend (`src/**/*.ts`, `src/**/*.html`, `src/**/*.scss`) | `angular-implementer` |
 
-Determine the task type from its `files_in_scope` in `04-tasks.md`. If all files are frontend paths, delegate to the Angular agents. If mixed, split into sub-steps: backend first (Spring agents), then frontend (Angular agents).
+Determine the task type from its `files_in_scope` in `04-tasks.md`. If mixed, run the backend part first (`spring-implementer`), then the frontend part (`angular-implementer`).
 
 ## Purpose
 
@@ -37,7 +37,7 @@ Execute one task end-to-end through the four TDD phases (red → green → refac
 
 - `src/test/**` and `src/main/**` files listed in `tasks[<task-id>].files_in_scope`.
 - `.specs/<feature-id>/.tdd-state.json` (phase transitions).
-- `.specs/<feature-id>/05-implementation-log.md` (one `### <task-id> — <phase>` block per phase).
+- `.specs/<feature-id>/05-implementation-log.md` (one `### <task-id> · <phase> · <timestamp>` block per phase — appended by the `log-tdd-state-transition` hook on Claude Code; written by the agent elsewhere).
 
 ## Process
 
@@ -45,11 +45,11 @@ For the supplied `<task-id>`:
 
 0. **Pre-flight commit check.** Run `git status`. If there are uncommitted changes from any prior task, refuse to start. List the changed files and remind: `git commit → /build <task-id>`.
 1. **Activate.** Set `.tdd-state.json` `active_task = <task-id>`. Refuse if any other task is `phase: red|green|refactor|simplify` (one task in flight at a time).
-2. **Red.** Write the smallest test that captures the next AC slice. Run it. Capture the failure message into `tasks[<task-id>].red_failure_excerpt`. Set `phase: "red"`. Append log block.
-3. **Green.** Write the minimum production code under `files_in_scope` to pass the test. Run only the new test, then run all tests. Set `phase: "green"`. Append log block.
-4. **Refactor.** Improve structure without changing behavior. Re-run all tests. Set `phase: "refactor"`. Append log block.
-5. **Simplify.** Apply `clarity-over-cleverness` (untangle ternaries, inline once-used helpers, kill dead options, name domain concepts, extract repeated literals). Re-run all tests. Set `phase: "simplify"`. Append log block.
-6. **Done.** Set `phase: "done"`, clear `active_task`. If more ACs in this task remain uncovered, immediately re-run from step 2 with the next slice (do not declare done early).
+2. **Red.** Write the smallest test(s) for the next AC slice. Run them; they must fail for the asserted behavior. Record `phase: "red"`, `red_at`, `red_test_signature`, `red_failure_excerpt`, `last_command`, `last_result`.
+3. **Green.** Write production code under `files_in_scope` until the new tests pass; run the module suite. Record `phase: "green"`.
+4. **Refactor.** Improve structure without changing behavior; suite stays green. Record `phase: "refactor"`.
+5. **Simplify.** Apply `clarity-over-cleverness`; run the module build so Checkstyle and ArchUnit convention rules execute. Record `phase: "simplify"`.
+6. **Done.** If more ACs in this task remain uncovered, re-run from step 2 with the next slice (do not declare done early). Otherwise set `phase: "done"` (keep `active_task` in that same edit so the log hook records it), then clear `active_task` in a separate edit.
 7. **STOP — commit reminder.** Surface: files changed (`git status`), tests passing, suggested commit message. Recommend: `git status → git commit → /build <next-task-id>`. Do not auto-start the next task unless the user explicitly requests chaining.
 
 ## Refuse if

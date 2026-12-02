@@ -1,6 +1,7 @@
 ---
 description: Run /epic-plan — see .windsurf/workflows/epic-plan.md for the authoritative spec.
 ---
+<!-- GENERATED from .claude/commands/epic-plan.md by tools/generate-platforms.sh. Do not edit; edit the source and regenerate. -->
 # /epic-plan
 
 **Phase:** 3a — Epic planning
