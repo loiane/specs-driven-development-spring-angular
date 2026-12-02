@@ -1,71 +1,103 @@
-# Tasks: gift-card-checkout
+# Tasks: 2025-01-15-gift-card-checkout
 
-Tasks are executed one at a time via `/build T-NNN`. Each task collapses
-red → green → refactor → simplify into a single command. Files outside the
-declared `files_in_scope` are blocked by `.claude/hooks/enforce-files-in-scope.sh`
-and the equivalent rules on Copilot/Windsurf.
+> Owner: `spring-architect` · Phase 3 · Template: `.claude/templates/tasks.template.md`
+>
+> One task = one vertical slice (independently reviewable and committable). Each task has explicit Test-IDs, files in scope, and gates. Tasks are executed by `/build <task-id>`.
 
-## T-001: Persistence + hashing primitives
+## Inputs
 
-- **acs_covered**: `[]` (foundation; no AC fully closed yet)
-- **depends_on**: none
-- **files_in_scope**:
+- `03-design.md` revision: rev 2 (2025-01-15)
+
+## Task Index
+
+| ID | Title | AC-IDs | Depends on | Gates |
+|---|---|---|---|---|
+| T-001 | Apply a gift card at checkout (happy path, end to end) | AC-001, AC-005 | — | format, compile, archunit, unit, slice, it, coverage |
+| T-002 | Reject unknown, expired, and depleted cards | AC-002, AC-003, AC-004 | T-001 | format, compile, archunit, unit, slice, it, coverage |
+| T-003 | Idempotent retries | AC-006 | T-001 | format, compile, archunit, unit, slice, it, coverage |
+
+## Tasks
+
+### T-001: Apply a gift card at checkout (happy path, end to end)
+
+- **AC-IDs:** AC-001, AC-005
+- **Test-IDs:** T-001-T1 (IT — card covers subtotal), T-001-T2 (IT — partial redemption leaves remaining balance), T-001-T3 (unit — hashing is deterministic), T-001-T4 (slice — 200 response shape), T-001-T5 (contract — 200 matches `openapi.yaml`)
+- **Files in scope:**
   - `src/main/resources/db/migration/V1__gift_cards.sql`
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardCodeHasher.java`
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardEntity.java`
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardRepository.java`
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardRedemptionEntity.java`
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardRedemptionRepository.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/GiftCardCodeHasherTest.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/GiftCardRepositoryIT.java`
-- **estimated_phases**: `[red, green, refactor, simplify]`
-- **notes**: Repository test uses Testcontainers Postgres (mandatory per stack
-  detection — H2 is not allowed for IT here).
-
-## T-002: Apply a valid card (AC-001, AC-005)
-
-- **acs_covered**: `[AC-001, AC-005]`
-- **depends_on**: `[T-001]`
-- **files_in_scope**:
+  - `src/main/resources/openapi/openapi.yaml`
+  - `src/main/java/com/example/checkout/giftcard/api/GiftCardController.java`
   - `src/main/java/com/example/checkout/giftcard/api/GiftCardRedemptionService.java`
-  - `src/main/java/com/example/checkout/giftcard/api/GiftCardRedemptionResult.java`
-  - `src/main/java/com/example/checkout/giftcard/api/RedeemCommand.java`
-  - `src/main/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionService.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionServiceTest.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/GiftCardRedemptionIT.java`
-- **estimated_phases**: `[red, green, refactor, simplify]`
+  - `src/main/java/com/example/checkout/giftcard/api/dto/RedeemRequest.java`
+  - `src/main/java/com/example/checkout/giftcard/api/dto/RedeemCommand.java`
+  - `src/main/java/com/example/checkout/giftcard/api/dto/GiftCardRedemptionResult.java`
+  - `src/main/java/com/example/checkout/giftcard/model/GiftCardEntity.java`
+  - `src/main/java/com/example/checkout/giftcard/model/GiftCardRedemptionEntity.java`
+  - `src/main/java/com/example/checkout/giftcard/repository/GiftCardRepository.java`
+  - `src/main/java/com/example/checkout/giftcard/repository/GiftCardRedemptionRepository.java`
+  - `src/main/java/com/example/checkout/giftcard/service/GiftCardCodeHasher.java`
+  - `src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java`
+  - `src/main/java/com/example/checkout/giftcard/service/GiftCardProperties.java`
+  - `src/test/java/com/example/checkout/ArchitectureTests.java`
+  - `src/test/java/com/example/checkout/ConventionsTest.java`
+  - `src/test/java/com/example/checkout/giftcard/GiftCardRedemptionIT.java`
+  - `src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java`
+  - `src/test/java/com/example/checkout/giftcard/api/GiftCardContractTest.java`
+  - `src/test/java/com/example/checkout/giftcard/service/GiftCardCodeHasherTest.java`
+- **Dependencies:** none
+- **Gates to run after green:** `format`, `compile`, `archunit`, `unit`, `slice`, `it`, `coverage`
+- **Rollback:** revert the commit; `V1__gift_cards.sql` only creates new tables, so drop them if the migration already ran.
+- **Notes:** First backend task of the feature, so it adds `ConventionsTest` (see `archunit-rules`) and the `giftcard` boundary rules in `ArchitectureTests`. ITs use Testcontainers Postgres (mandatory per `_stack.json`; H2 is not allowed).
 
-## T-003: Reject paths + idempotency (AC-002, AC-003, AC-004, AC-006)
+### T-002: Reject unknown, expired, and depleted cards
 
-- **acs_covered**: `[AC-002, AC-003, AC-004, AC-006]`
-- **depends_on**: `[T-002]`
-- **files_in_scope**:
-  - `src/main/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionService.java` (extend)
-  - `src/main/java/com/example/checkout/giftcard/internal/IdempotencyStore.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/DefaultGiftCardRedemptionServiceRejectionTest.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/IdempotentRedeemIT.java`
-- **estimated_phases**: `[red, green, refactor, simplify]`
+- **AC-IDs:** AC-002, AC-003, AC-004
+- **Test-IDs:** T-002-T1 (unit — unknown code), T-002-T2 (unit — expired card), T-002-T3 (unit — depleted card), T-002-T4 (slice — 422 `ProblemDetail` per code, cart untouched), T-002-T5 (contract — 422 matches `openapi.yaml`)
+- **Files in scope:**
+  - `src/main/resources/openapi/openapi.yaml`
+  - `src/main/java/com/example/checkout/giftcard/api/GiftCardController.java`
+  - `src/main/java/com/example/checkout/giftcard/api/dto/GiftCardRedemptionResult.java`
+  - `src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java`
+  - `src/test/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImplRejectionTest.java`
+  - `src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java`
+  - `src/test/java/com/example/checkout/giftcard/api/GiftCardContractTest.java`
+- **Dependencies:** T-001
+- **Gates to run after green:** `format`, `compile`, `archunit`, `unit`, `slice`, `it`, `coverage`
+- **Rollback:** revert the commit; no schema change.
 
-## T-004: REST controller + OpenAPI
+### T-003: Idempotent retries
 
-- **acs_covered**: `[AC-001, AC-002, AC-003, AC-004, AC-006]` (verified via WebMvc slice + contract test)
-- **depends_on**: `[T-002, T-003]`
-- **files_in_scope**:
-  - `src/main/java/com/example/checkout/giftcard/internal/GiftCardController.java`
-  - `src/main/resources/openapi/openapi.yaml` (add path)
-  - `src/test/java/com/example/checkout/giftcard/internal/GiftCardControllerTest.java`
-  - `src/test/java/com/example/checkout/giftcard/internal/GiftCardContractTest.java`
-- **estimated_phases**: `[red, green, refactor, simplify]`
+- **AC-IDs:** AC-006
+- **Test-IDs:** T-003-T1 (IT — same key twice applies once and returns the same `redemptionId`), T-003-T2 (IT — same key, different order → 409), T-003-T3 (slice — missing `Idempotency-Key` → 400)
+- **Files in scope:**
+  - `src/main/resources/openapi/openapi.yaml`
+  - `src/main/java/com/example/checkout/giftcard/api/GiftCardController.java`
+  - `src/main/java/com/example/checkout/giftcard/service/GiftCardRedemptionServiceImpl.java`
+  - `src/main/java/com/example/checkout/giftcard/service/IdempotencyStore.java`
+  - `src/test/java/com/example/checkout/giftcard/IdempotentRedeemIT.java`
+  - `src/test/java/com/example/checkout/giftcard/api/GiftCardControllerTest.java`
+- **Dependencies:** T-001
+- **Gates to run after green:** `format`, `compile`, `archunit`, `unit`, `slice`, `it`, `coverage`
+- **Rollback:** revert the commit; relies on the `unique (gift_card_id, idempotency_key)` constraint already created by T-001.
 
-## AC coverage check
+## Cross-cutting items (handled in Phase 5)
 
-| AC      | Closing tasks      |
-|---------|--------------------|
-| AC-001  | T-002, T-004       |
-| AC-002  | T-003, T-004       |
-| AC-003  | T-003, T-004       |
-| AC-004  | T-003, T-004       |
-| AC-005  | T-002              |
-| AC-006  | T-003, T-004       |
+- Mutation testing on `com.example.checkout.giftcard..`
+- Contract test wiring (swagger-request-validator) is shared by T-001 and T-002
 
-Every AC has at least one task. Plan is valid.
+## Open Questions
+
+*(none)*
+
+## Resolved Questions
+
+- Q-001: Should the walking skeleton ship the controller in T-001, or keep the service internal until rejection paths exist?
+  - Proposed default: ship the controller in T-001
+  - Rationale: each task must be a reviewable vertical slice; an unreachable service cannot be integration-tested over HTTP.
+  - Status: resolved 2025-01-15 — accepted proposed default.
+
+## Sign-off
+
+- [x] Every AC from `01-spec.md` is covered by at least one task.
+- [x] Every task has Test-IDs and Files-in-scope.
+- [x] All `Q-NNN` resolved or deferred-with-rationale.
+- [x] Reviewed by user on 2025-01-15.

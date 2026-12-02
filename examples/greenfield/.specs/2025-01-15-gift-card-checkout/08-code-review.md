@@ -15,18 +15,17 @@
 
 ### should-fix (2)
 
-1. **`GiftCardController.redeem()`** — the `@RequestBody` DTO is missing
-   `jakarta.validation.constraints.@NotBlank` on `cardCode`. Today the service
-   handles a null code but the controller should reject it at the boundary
-   with a 400 instead of letting it reach the domain. *Suggested change:* add
-   `@NotBlank @Pattern(regexp="[A-Z0-9-]{16,19}") String cardCode` and a
-   `@Valid` on the parameter.
+1. **`GiftCardRedemptionServiceImpl.redeem()`** — `reasonToReject` checks
+   `expires_at` against `Instant.now()` directly, so the expiry tests rely on
+   fixtures dated far in the past. *Suggested change:* inject a `Clock` bean
+   and use a fixed clock in `GiftCardRedemptionServiceImplRejectionTest`, so the
+   AC-003 boundary (expires exactly now) can be tested.
 2. **`IdempotencyStore.save()`** — the surviving PIT mutant (#3 in the
-   validation report) was justified, but a sharper test would distinguish
-   "we returned the existing redemption" from "we silently swallowed an
-   error and pretended success". *Suggested change:* add an assertion in
-   `IdempotentRedeemIT` that the response on the second call carries the
-   *same* `redemptionId` as the first.
+   validation report) was justified, but the catch block swallows every
+   `DataIntegrityViolationException`, not only the idempotency-key conflict.
+   *Suggested change:* match on the constraint name and rethrow anything
+   else; `IdempotentRedeemIT` already asserts the same `redemptionId` on the
+   second call.
 
 ### nits (3)
 
@@ -36,15 +35,15 @@
 - `V1__gift_cards.sql`: the `idx_gcr_order` index is not used by any current
   query. Either add the order-history endpoint that motivates it or drop it
   to avoid write-time cost.
-- `RedeemCommand.cardCode` Javadoc says "16 chars" but the should-fix #1
-  pattern allows `[A-Z0-9-]{16,19}`. Tighten the doc once the validation
-  is added.
+- `GiftCardController` returns `GiftCardRedemptionResult.Applied` and lets the
+  shared handler map `Rejected` to 422 — good; no `ResponseEntity` needed.
+  Consider a one-line comment pointing to the handler for readers.
 
 ### praise (2)
 
-- TDD log shows a clean partial-redemption test added at `green` for AC-005
-  that passed without further code — a good sign the design generalized
-  correctly.
+- T-001 shipped a full vertical slice (migration → controller) behind an
+  HTTP-level red test, and AC-005 passed without further code — a good sign
+  the design generalized correctly.
 - The service uses an `Optional<String> reasonToReject(...)` helper that
   makes the rejection paths read like prose.
 
@@ -53,8 +52,8 @@
 ```
 feat(giftcard): apply gift cards at checkout (AC-001..AC-006)
 
-Adds the giftcard module (top-level package with `api`/`internal` split) with redemption service, controller, and
-Postgres-backed persistence. Idempotent on (card_id, idempotency_key).
+Adds the giftcard feature (api, model, repository, service sub-packages)
+with redemption service, controller, and Postgres-backed persistence. Idempotent on (card_id, idempotency_key).
 OpenAPI updated with POST /orders/{orderId}/gift-card.
 
 Validation: PASS (10/10 gates, 100% new-code coverage, PIT 86%).
@@ -62,5 +61,5 @@ Validation: PASS (10/10 gates, 100% new-code coverage, PIT 86%).
 
 ## Recommended next action
 
-Apply the two should-fix items and the three nits, then run `/validate` once
+Apply the two should-fix items and the nits, then run `/validate` once
 more before committing.

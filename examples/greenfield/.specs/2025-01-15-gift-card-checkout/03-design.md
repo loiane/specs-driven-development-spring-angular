@@ -2,36 +2,36 @@
 
 ## Module map (ArchUnit-enforced)
 
-```
+```text
 com.example.checkout
 ├── giftcard            (NEW)  ← this feature
-│   ├── api             public: GiftCardRedemptionService, events
-│   └── internal        package-private: persistence, hashing
+│   ├── api             published: GiftCardController, GiftCardRedemptionService, GiftCardRedeemed
+│   │   └── dto         RedeemRequest, RedeemCommand, GiftCardRedemptionResult
+│   ├── model           GiftCardEntity, GiftCardRedemptionEntity
+│   ├── repository      GiftCardRepository, GiftCardRedemptionRepository
+│   └── service         GiftCardRedemptionServiceImpl, GiftCardCodeHasher, IdempotencyStore, GiftCardProperties
 ├── order               (existing)  depends on: shared, giftcard.api
-└── shared              (existing)  no inbound module deps
+└── shared              (existing)  no inbound feature deps; owns the ProblemDetail handler
 ```
 
-Each top-level package under `com.example.checkout` is a module. Boundaries
-are enforced by ArchUnit (see the `archunit-rules` skill): the `..internal..`
-sub-package of every module is private to that module, and there are no cycles
-between top-level packages. `giftcard` is a new module; it exposes only
-`GiftCardRedemptionService` and the `GiftCardRedeemed` domain event from its
-`api` sub-package. The `order` module depends on `giftcard.api` to apply a
-redemption during checkout; the dependency is unidirectional and asserted by
-`ArchitectureTests`.
+Each top-level package under `com.example.checkout` is a feature (bounded
+context), laid out per `spring-boot-4-conventions`. Boundaries are enforced by
+ArchUnit (see the `archunit-rules` skill): a feature's `model`, `repository`,
+and `service` sub-packages are private to that feature, and there are no
+cycles between top-level packages. `giftcard` publishes only its `api`
+package. `GiftCardRedemptionService` is an interface in `api` because the
+`order` feature depends on it; with no cross-feature consumer it would be a
+concrete class in `service`. The `order` → `giftcard.api` dependency is
+unidirectional and asserted by `ArchitectureTests`.
 
 ## Public API (Java)
 
 ```java
-package com.example.checkout.giftcard.api;
+package com.example.checkout.giftcard.api.dto;
 
 public sealed interface GiftCardRedemptionResult {
     record Applied(UUID redemptionId, Money amountApplied, Money remainingBalance) implements GiftCardRedemptionResult {}
     record Rejected(String errorCode) implements GiftCardRedemptionResult {}  // gift_card.{unknown,expired,depleted}
-}
-
-public interface GiftCardRedemptionService {
-    GiftCardRedemptionResult redeem(RedeemCommand cmd);
 }
 
 public record RedeemCommand(
@@ -40,7 +40,35 @@ public record RedeemCommand(
     Money orderSubtotal,
     String idempotencyKey      // 24h window
 ) {}
+
+public record RedeemRequest(
+    @NotBlank @Pattern(regexp = "[A-Z0-9]{16}") String cardCode,
+    @NotNull @Valid Money orderSubtotal
+) {}
 ```
+
+```java
+package com.example.checkout.giftcard.api;
+
+public interface GiftCardRedemptionService {
+    GiftCardRedemptionResult redeem(RedeemCommand cmd);
+}
+
+@RestController
+@Validated
+@RequestMapping("/orders/{orderId}/gift-card")
+class GiftCardController {
+    @PostMapping
+    GiftCardRedemptionResult.Applied redeem(
+        @PathVariable UUID orderId,
+        @RequestHeader("Idempotency-Key") @Size(min = 16) String idempotencyKey,
+        @RequestBody @Valid RedeemRequest request) { ... }
+}
+```
+
+`@Validated` on the controller and `@Valid` on the request body are checked by
+`ConventionsTest`. Rejections are mapped to 422 `ProblemDetail` by the shared
+handler, so the method returns the DTO directly rather than `ResponseEntity`.
 
 ## REST contract (excerpt — full spec at `src/main/resources/openapi/openapi.yaml`)
 
@@ -129,11 +157,15 @@ Errors flow through the existing `RFC 7807 ProblemDetail` mapper in `shared`.
 
 ## ArchUnit additions
 
+`ArchitectureTests` gains the feature boundary rules; `ConventionsTest` (from
+`archunit-rules`) is added by T-001 because this is the project's first feature.
+
 ```java
 @ArchTest
-static final ArchRule giftcardInternalIsHidden =
-    noClasses().that().resideOutsideOfPackage("..giftcard.internal..")
-        .should().dependOnClassesThat().resideInAPackage("..giftcard.internal..");
+static final ArchRule giftcardImplIsPrivate =
+    noClasses().that().resideOutsideOfPackage("..giftcard..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..giftcard.model..", "..giftcard.repository..", "..giftcard.service..");
 
 @ArchTest
 static final ArchRule giftcardDoesNotDependOnOrder =

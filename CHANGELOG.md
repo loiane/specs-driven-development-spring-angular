@@ -8,7 +8,13 @@ What counts as a breaking change for this toolkit is defined in [CONTRIBUTING.md
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-02
+
+The first release since 0.1.0. It contains breaking changes (see *Changed*); under [SemVer 0.x](https://semver.org/spec/v2.0.0.html#spec-item-4) they ship as a minor bump.
+
 ### Added
+
+- Root `AGENTS.md` with the always-on rules in a tool-neutral form (read by Claude Code, Copilot, Windsurf, Devin, Codex, and Cursor), and `.claude/CLAUDE.md` importing it so Claude Code keeps loading it alongside a project `CLAUDE.md`.
 
 - `LICENSE` (MIT) at repo root.
 - `.gitignore` covering macOS, IDE, Java/Maven, Node/Angular, and harness artifacts.
@@ -39,6 +45,7 @@ What counts as a breaking change for this toolkit is defined in [CONTRIBUTING.md
 
 ### Changed
 
+- `examples/greenfield` updated to the current conventions: feature sub-packages (`api`, `api/dto`, `model`, `repository`, `service`) instead of `internal`, three vertical-slice tasks in the tasks-template format, the hook-written implementation-log format, the full `.tdd-state.json` schema, `ConventionsTest`, Testcontainers 2.x, `@MockitoBean`, and `RestTestClient`. The brownfield onboarding report recommends the Checkstyle starter config and a frozen `ConventionsTest`.
 - **Breaking:** `spring-test-engineer` and `angular-test-engineer` are merged into `spring-implementer` and `angular-implementer`, which now own the whole red → green → refactor → simplify loop and Phase 5 (`/test`). Red-before-green is still enforced by the `block-impl-without-failing-test` hook.
 - Tasks are sized as vertical slices (one independently testable and committable use case) instead of 1–4 hours; `spring-task-decomposition`, the tasks template, and the design-review checklist are updated.
 - `tdd-red-green-refactor` skill rewritten for the single-agent loop; the "hardcode a constant" triangulation advice is dropped.

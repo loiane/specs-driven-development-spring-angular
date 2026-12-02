@@ -56,7 +56,7 @@
    minor version. Convert the 12 IT tests in one PR.
 3. **No format/lint/static-analysis layers.** *Action:* copy
    `.claude/maven/parent-pom-fragment.xml` (or the `.github/` / `.windsurf/` copy) and adopt Spotless + Checkstyle
-   immediately (low risk); add SpotBugs after the first format-only PR
+   immediately (low risk), starting from `.claude/maven/checkstyle.xml`; add SpotBugs after the first format-only PR
    merges to keep diff size manageable.
 4. **No coverage enforcement.** *Action:* wire JaCoCo at the **measured
    baseline** (line 71%, branch 58%), then raise the floor by 2pp each
@@ -65,7 +65,9 @@
    on a low-coverage codebase is noise.
 6. **No module boundaries.** *Action:* introduce
    ArchUnit with a single "no cycles" rule first to catch regression while
-   the team carves out bounded contexts.
+   the team carves out bounded contexts. Add `ConventionsTest` (see the
+   `archunit-rules` skill) wrapped in `FreezingArchRule.freeze(...)` so
+   existing violations are recorded and only new ones fail the build.
 7. **Spring Boot 3.2 vs the methodology's target Spring Boot 4 / Framework 7.**
    *Action:* track as a separate roadmap item; not blocking for `/spec`.
    The harness fragment supports both.
@@ -78,7 +80,7 @@
 4. Add JaCoCo at baseline floor (PR 4).
 5. Add SpotBugs + Error Prone (PR 5).
 6. Add OWASP Dependency Check (PR 6).
-7. Add ArchUnit "no cycles" rule (PR 7).
+7. Add ArchUnit "no cycles" rule and a frozen `ConventionsTest` (PR 7).
 8. **Only then** run `/spec` for the first new feature using this toolkit.
 
 The agent will not run `/spec` until at least PR 1–4 are green; otherwise

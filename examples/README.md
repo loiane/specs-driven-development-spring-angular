@@ -12,8 +12,9 @@ A fresh Spring Boot 4 / Spring Framework 7 service. Demonstrates a single
 feature — `gift-card-checkout` — taken from a one-sentence intent through
 `/spec` → `/spec-review` → `/plan` → `/build` → `/test` → `/validate` →
 `/review`. Includes a `pom.xml` skeleton wired to the harness, a representative
-Modulith-free module layout (top-level packages with `internal` sub-packages enforced by ArchUnit), and a complete `.specs/2025-01-15-gift-card-checkout/`
-directory.
+Modulith-free feature layout (top-level packages with private `model`,
+`repository`, and `service` sub-packages enforced by ArchUnit), and a complete
+`.specs/2025-01-15-gift-card-checkout/` directory.
 
 ## [`brownfield/`](./brownfield/README.md)
 
